@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Release Checklist</title>
+</head>
+<body>
+  <nav><a href="/">NAVJUNK_HOME</a> <a href="/docs">NAVJUNK_DOCS</a></nav>
+  <main>
+    <div class="community"><ul>
+      <li>Freeze the main branch and announce the release window in the team channel.</li>
+      <li>Run the full test suite on every supported platform and record the results.</li>
+      <li>Bump the version number in the manifest and in the package file together.</li>
+      <li>Build the package from a clean checkout so no local files leak into it.</li>
+      <li>Upload the package for signing and wait for the automated review to finish.</li>
+      <li>Install the signed package on each computer and run the manual checklist.</li>
+      <li>Tag the release commit and push the tag to the shared repository.</li>
+      <li>Write the release notes with the changes, known issues and upgrade steps.</li>
+    </ul></div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Understanding Event Loops in Practice</title>
+  <meta name="author" content="Sam Example">
+</head>
+<body>
+  <nav><a href="/">Blog</a> <a href="/about">About</a></nav>
+  <article>
+    <h1>Understanding Event Loops in Practice</h1>
+    <p>An event loop is a scheduling construct that waits for events and dispatches them to handlers. Runtimes such as browsers and Node.js are built around one, and most performance surprises in those runtimes trace back to how work is queued on it.</p>
+    <h2>Tasks and microtasks</h2>
+    <p>The loop takes one task from the task queue, runs it to completion, and then drains the microtask queue before rendering or taking the next task. Promise reactions are microtasks, which is why a long promise chain can delay rendering even though each step is short.</p>
+    <pre><code>setTimeout(() =&gt; console.log("task"), 0);
+Promise.resolve().then(() =&gt; console.log("microtask"));
+// prints: microtask, task</code></pre>
+    <p>The ordering above follows from the rule that microtasks drain before the next task. Code that relies on a timeout to run after a promise is therefore correct, while the reverse assumption is not.</p>
+    <h2>Blocking the loop</h2>
+    <p>Because a task runs to completion, a single synchronous computation that takes 200 milliseconds blocks input handling, timers and rendering for that whole period. Splitting the work into chunks scheduled as separate tasks keeps the page responsive at the cost of a longer total time.</p>
+    <p>Workers move computation off the main loop entirely. They communicate by message passing, which copies data unless it is transferable, so the gain depends on how much data crosses the boundary.</p>
+    <h2>Measuring</h2>
+    <p>Long tasks can be observed with the PerformanceObserver API using the longtask entry type. Any task above 50 milliseconds is reported, which gives a direct signal of where the loop is blocked in production.</p>
+    <p>In summary, reasoning about the queue order explains most timing bugs, and measuring long tasks shows where restructuring pays off.</p>
+  </article>
+  <footer>Licensed CC0. Example content.</footer>
+</body>
+</html>

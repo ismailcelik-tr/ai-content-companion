@@ -21,6 +21,7 @@ function fakeBrowser(text = "Body") {
       },
     },
     tabs: { create: async (props) => calls.tabsCreated.push(props) },
+    permissions: { contains: async () => false },
     notifications: { create: async (props) => calls.notifications.push(props) },
     action: { setBadgeText: async (props) => calls.badges.push(props) },
     runtime: { getURL: (path) => `moz-extension://test/${path}` },

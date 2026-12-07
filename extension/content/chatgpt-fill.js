@@ -1,15 +1,21 @@
 // Classic content script, injected again on every run: no top-level const/let/class.
-// Fills ChatGPT's composer only; sending stays with the user.
+// Fills ChatGPT's composer and turns thinking on; sending stays with the user.
 (function () {
   const COMPOSER_TIMEOUT_MS = 15000;
+  const THINKING_TIMEOUT_MS = 5000;
 
   const Code = Object.freeze({
     COMPOSER_NOT_FOUND: "COMPOSER_NOT_FOUND",
     FILL_FAILED: "FILL_FAILED",
+    THINKING_NOT_FOUND: "THINKING_NOT_FOUND",
+    THINKING_UNAVAILABLE: "THINKING_UNAVAILABLE",
   });
 
   // ChatGPT markup changes without notice: tried in order.
   const COMPOSER = ["#prompt-textarea", 'form [contenteditable="true"]', "form textarea"];
+
+  // The toggle's label is localized ("Düşünme"); its icon is not.
+  const THINKING_ICON = 'use[href*="icon-brain"]';
 
   function findComposer(doc) {
     for (const selector of COMPOSER) {
@@ -22,8 +28,12 @@
     return null;
   }
 
-  function waitForComposer(doc, timeoutMs) {
-    const found = findComposer(doc);
+  function findThinking(doc) {
+    return doc.querySelector(THINKING_ICON)?.closest("button") ?? null;
+  }
+
+  function waitFor(doc, find, timeoutMs) {
+    const found = find(doc);
     if (found) {
       return Promise.resolve(found);
     }
@@ -36,7 +46,7 @@
       };
 
       const observer = new MutationObserver(() => {
-        const el = findComposer(doc);
+        const el = find(doc);
         if (el) {
           done(el);
         }
@@ -73,7 +83,7 @@
   }
 
   async function fillComposer(doc, text, opts = {}) {
-    const el = await waitForComposer(doc, opts.timeoutMs ?? COMPOSER_TIMEOUT_MS);
+    const el = await waitFor(doc, findComposer, opts.timeoutMs ?? COMPOSER_TIMEOUT_MS);
     if (!el) {
       return { ok: false, code: Code.COMPOSER_NOT_FOUND };
     }
@@ -82,6 +92,25 @@
     return filled ? { ok: true } : { ok: false, code: Code.FILL_FAILED };
   }
 
+  async function enableThinking(doc, opts = {}) {
+    const button = await waitFor(doc, findThinking, opts.timeoutMs ?? THINKING_TIMEOUT_MS);
+    if (!button) {
+      return { ok: false, code: Code.THINKING_NOT_FOUND };
+    }
+
+    if (button.getAttribute("aria-pressed") === "true") {
+      return { ok: true };
+    }
+
+    if (button.disabled || button.getAttribute("aria-disabled") === "true") {
+      return { ok: false, code: Code.THINKING_UNAVAILABLE };
+    }
+
+    button.click();
+    return { ok: true };
+  }
+
   globalThis.ACC = globalThis.ACC || {};
   globalThis.ACC.fillComposer = fillComposer;
+  globalThis.ACC.enableThinking = enableThinking;
 })();

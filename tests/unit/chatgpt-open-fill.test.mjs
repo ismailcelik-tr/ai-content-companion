@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fillChatGpt, FillOutcome } from "../../extension/chatgpt/fill.js";
+import { enableThinking, fillChatGpt, FillOutcome } from "../../extension/chatgpt/fill.js";
 
 function fakeBrowser({ granted = true, fillResult = { ok: true } } = {}) {
   const calls = { scripts: [] };
@@ -59,4 +59,44 @@ test("injection waits until the tab has left about:blank", async () => {
   assert.equal(calls.scripts.length, 0);
   listener(5, { status: "complete" }, { id: 5, status: "complete", url: "https://chatgpt.com/" });
   assert.equal(await outcome, FillOutcome.FILLED);
+});
+
+test("a filled composer is followed by turning thinking on", async () => {
+  const calls = fakeBrowser();
+  assert.equal(await fillChatGpt(5, "prompt text"), FillOutcome.FILLED);
+  assert.equal(calls.scripts.length, 3);
+  assert.match(String(calls.scripts[2].func), /enableThinking/);
+});
+
+test("a thinking failure does not undo a fill", async () => {
+  const calls = fakeBrowser();
+  const execute = globalThis.browser.scripting.executeScript;
+  globalThis.browser.scripting.executeScript = async (details) => {
+    if (calls.scripts.length === 2) {
+      throw new Error("Thinking button gone");
+    }
+    return execute(details);
+  };
+  assert.equal(await fillChatGpt(5, "prompt text"), FillOutcome.FILLED);
+});
+
+test("thinking is turned on in a tab opened by URL", async () => {
+  const calls = fakeBrowser();
+  assert.equal(await enableThinking(5), true);
+  assert.deepEqual(calls.scripts[0].files, ["content/chatgpt-fill.js"]);
+  assert.match(String(calls.scripts[1].func), /enableThinking/);
+});
+
+test("without the chatgpt.com permission thinking is skipped", async () => {
+  const calls = fakeBrowser({ granted: false });
+  assert.equal(await enableThinking(5), false);
+  assert.equal(calls.scripts.length, 0);
+});
+
+test("a permission check that throws does not reject the thinking toggle", async () => {
+  fakeBrowser();
+  globalThis.browser.permissions.contains = async () => {
+    throw new Error("permissions unavailable");
+  };
+  assert.equal(await enableThinking(5), false);
 });

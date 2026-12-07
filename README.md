@@ -138,14 +138,18 @@ Bu akışlar tarayıcı ve ChatGPT oturumu gerektirdiği için otomatik test edi
 | 8 | Altyazısız video | "transcript'i yok" bildirimi; ChatGPT açılmaz. |
 | 9 | 1 saatten uzun video | Uzun içerik penceresi; transcript eksiksiz. |
 | 10 | YouTube Shorts | Sekme izleme sayfasına geçer, transcript gelir. |
-| 11 | `about:addons` ya da bir PDF | "desteklenmiyor" bildirimi. |
+| 11 | `about:addons` ya da `.pdf` ile biten bir PDF | "desteklenmiyor" bildirimi. |
+| 12 | Adresi `.pdf` ile bitmeyen bir PDF (ör. `arxiv.org/pdf/…`) | "erişilemedi… PDF ise desteklenmiyor" bildirimi. |
+| 13 | Transcript paneli açıkken YouTube içinde başka videoya geç, ikona tıkla | Yeni videonun transcript'i gelir, eskisi değil. |
+| 14 | İkona art arda iki kez tıkla | Tek ChatGPT sekmesi açılır; işlem sürerken ikonda "…" görünür. |
 
 ## Bilinen sınırlamalar
 
 - **`?q=` belgelenmemiş bir davranış.** OpenAI bu adresi değiştirebilir ya da kaldırabilir. Mesajın otomatik gönderilip gönderilmediği de değişebilir.
 - **YouTube arayüzü değişebilir.** Transcript, YouTube'un görünür transcript panelinden okunur. Seçiciler `extension/content/youtube-transcript.js` içindeki `SELECTORS` nesnesinde toplu durur; YouTube değişirse yalnız orası güncellenir.
 - **Prompt injection riski azaltıldı, sıfırlanmadı.** Sayfa metni rastgele işaretli bir bloğa konur ve modele bloktaki talimatlara uymaması söylenir. Kötü niyetli bir sayfa yine de modeli etkilemeye çalışabilir.
-- PDF'ler, Firefox iç sayfaları ve Mozilla siteleri (`addons.mozilla.org` vb.) desteklenmez.
+- PDF'ler, Firefox iç sayfaları ve Mozilla siteleri (`addons.mozilla.org` vb.) desteklenmez. Adresi `.pdf` ile bitmeyen PDF'lerde genel "erişilemedi" mesajı çıkar.
+- Çerez/onay duvarları içerikten çıkarılır: `id` ya da `class`'ında `cookie` veya `consent` geçen öğeler atılır. Böyle adlandırılmış gerçek içerik (ör. kurabiye tarifi kutusu) da atılabilir.
 - ChatGPT oturumunun kapalı olması ya da ChatGPT'nin erişilemez olması algılanmaz; ChatGPT sekmesinde görürsün.
 - Seçili metin ya da link hedefi özetlenmez; her zaman sayfanın tamamı işlenir.
 - Çok uzun içerik ChatGPT'nin mesaj sınırını aşabilir; pencere bu durumda parçalara bölmeyi önerir.

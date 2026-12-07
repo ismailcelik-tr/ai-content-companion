@@ -1,7 +1,8 @@
 export const CHATGPT_URL = "https://chatgpt.com/";
 
-// Starting values; measured in Firefox against chatgpt.com (plan Task 8).
-export const MAX_PREFILL_URL_LENGTH = 6000;
+// Measured 2026-12-07 in Firefox: 48000 opened, 64000 got HTTP 431.
+// The limit counts cookies too; the gap below 48000 is their margin.
+export const MAX_PREFILL_URL_LENGTH = 32000;
 export const SPLIT_RECOMMEND_CHARS = 60000;
 
 export const TransferMode = Object.freeze({

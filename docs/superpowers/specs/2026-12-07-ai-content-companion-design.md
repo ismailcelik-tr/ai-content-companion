@@ -42,6 +42,9 @@ Firefox eklentisi. Mac ve Windows'ta aynı imzalı XPI kullanılır.
    açılır. Mesajın kendiliğinden gönderilmesi kabul edilir; kullanıcı
    gözden geçirme adımı istemiyor. ChatGPT oturum kapalı / erişilemez
    durumları algılanmaz, kullanıcı fark eder.
+   Ölçüm (2026-12-07, Firefox): `?q=` yazı kutusunu doldurur, mesajı
+   göndermez. 48.000 karakterlik adres açıldı, 64.000 HTTP 431 aldı (sınıra
+   çerezler de sayılır). Sınır 32.000 karakter.
 9. Sığmıyorsa `windows.create({ type: "popup" })` ile eklentinin küçük
    penceresi açılır. Pencere içerik boyutunu ve durumu yazar, iki seçenek
    sunar:
@@ -107,11 +110,6 @@ Firefox eklentisi. Mac ve Windows'ta aynı imzalı XPI kullanılır.
 
 ## Henüz belirlenmemiş
 
-- `?q=` eklentinin açtığı sekmede mesajı gönderiyor mu, yalnız dolduruyor
-  mu? Tenable advisory'sine göre OpenAI site dışı gelen bağlantılarda
-  otomatik gönderimi `Sec-Fetch-Site` başlığına göre kısıtladı. Firefox'ta
-  denenecek; iki durum da kabul edilebilir.
-- Güvenli URL uzunluğu: denenerek bulunacak.
 - Parça boyutu ve "parçalara böl" önerisinin hangi boyutta öne çıkacağı.
 - YouTube transcript panelinin güncel DOM seçicileri.
 - `data_collection_permissions`'ın unlisted eklentilerde de zorunlu olup

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <title>Uzun içerik — AI Content Companion</title>
+  <link rel="stylesheet" href="long-content.css">
+  <script type="module" src="long-content.js"></script>
+</head>
+<body>
+  <main>
+    <h1>İçerik ChatGPT bağlantısına sığmıyor</h1>
+    <p id="source" class="source"></p>
+    <p id="stats"></p>
+    <p id="recommend" class="recommend" hidden></p>
+
+    <div class="actions">
+      <button id="single" type="button">Tek parça kopyala ve ChatGPT'yi aç</button>
+      <button id="split" type="button">Parçalara böl</button>
+    </div>
+
+    <section id="parts" hidden>
+      <p>Önce ChatGPT'yi aç, sonra parçaları sırayla kopyalayıp yapıştır. ChatGPT son parçaya kadar yalnız "OK" yazacak.</p>
+      <button id="open-chatgpt" type="button">ChatGPT'yi aç</button>
+      <ol id="part-list"></ol>
+    </section>
+
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+
+    <section id="manual" hidden>
+      <p>Panoya yazılamadı. Metin aşağıda seçili; Cmd/Ctrl+C ile kopyala.</p>
+      <textarea id="manual-text" readonly></textarea>
+    </section>
+  </main>
+</body>
+</html>

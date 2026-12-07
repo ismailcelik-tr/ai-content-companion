@@ -12,17 +12,31 @@
     "default_icon": "icons/icon.svg"
   },
   "background": {
-    "scripts": ["background/background.js"],
+    "scripts": [
+      "background/background.js"
+    ],
     "type": "module"
   },
-  "permissions": ["activeTab", "scripting", "menus", "notifications", "clipboardWrite", "storage"],
-  "host_permissions": ["*://www.youtube.com/*"],
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "menus",
+    "notifications",
+    "clipboardWrite",
+    "storage"
+  ],
+  "host_permissions": [
+    "*://www.youtube.com/*"
+  ],
   "browser_specific_settings": {
     "gecko": {
       "id": "ai-content-companion@ismailcelik-tr",
       "strict_min_version": "140.0",
       "data_collection_permissions": {
-        "required": ["websiteContent", "browsingActivity"]
+        "required": [
+          "websiteContent",
+          "browsingActivity"
+        ]
       }
     }
   }

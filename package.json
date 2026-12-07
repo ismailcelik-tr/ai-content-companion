@@ -11,6 +11,8 @@
     "test": "node --test \"tests/**/*.test.mjs\"",
     "lint": "web-ext lint -s extension",
     "dev": "web-ext run -s extension",
+    "build": "web-ext build -s extension -a dist --overwrite-dest",
+    "sign": "web-ext sign -s extension -a release --channel unlisted",
     "vendor": "node scripts/vendor.mjs",
     "version": "node scripts/sync-version.mjs && git add extension/manifest.json"
   },

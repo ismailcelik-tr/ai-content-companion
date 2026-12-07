@@ -113,3 +113,13 @@ test("a watch page that renders late is waited for before giving up", async () =
   assert.equal(r.video.title, "Late");
   assert.equal(r.video.segments[0].text, "late line");
 });
+
+test("the modern transcript view yields segment text without the spoken timestamp", async () => {
+  const w = load("youtube-panel-modern.html");
+  const r = await w.ACC.extractTranscript(w.document, FAST);
+  assert.equal(r.ok, true);
+  assert.equal(r.video.segments.length, 2);
+  assert.deepEqual({ ...r.video.segments[0] }, { time: "0:00", text: "first line" });
+  assert.deepEqual({ ...r.video.segments[1] }, { time: "0:07", text: "second line" });
+  assert.equal(r.video.language, undefined);
+});

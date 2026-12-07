@@ -134,7 +134,7 @@ Bu akışlar tarayıcı ve ChatGPT oturumu gerektirdiği için otomatik test edi
 | 4 | Reklam ve menüsü yoğun sayfa | Prompt'ta menü, reklam, çerez metni yok. |
 | 5 | JavaScript ile yüklenen sayfa (içerik yüklendikten sonra tıkla) | İçerik gelir. |
 | 6 | Elle eklenmiş altyazılı YouTube videosu | Transcript zaman damgalarıyla gelir. |
-| 7 | Otomatik altyazılı video | Dil "(auto-generated)" / "(otomatik oluşturulan)" olarak görünür. |
+| 7 | Otomatik altyazılı video | Transcript gelir. Eski panel görünümünde dil "(auto-generated)" / "(otomatik oluşturulan)" olarak görünür; yeni "Bu videoda" görünümü dili göstermez, prompt'ta dil satırı olmaz. |
 | 8 | Altyazısız video | "transcript'i yok" bildirimi; ChatGPT açılmaz. |
 | 9 | 1 saatten uzun video | Uzun içerik penceresi; transcript eksiksiz. |
 | 10 | YouTube Shorts | Sekme izleme sayfasına geçer, transcript gelir. |

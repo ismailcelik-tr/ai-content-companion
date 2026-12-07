@@ -19,7 +19,7 @@
       'ytd-engagement-panel-section-list-renderer[visibility="ENGAGEMENT_PANEL_VISIBILITY_EXPANDED"] transcript-segment-view-model',
     ],
     timestamp: [".segment-timestamp", ".ytwTranscriptSegmentViewModelTimestamp"],
-    text: [".segment-text", ".yt-core-attributed-string"],
+    text: [".segment-text", '.ytAttributedStringHost[role="text"]', ".yt-core-attributed-string"],
     metadata: ["ytd-watch-metadata"],
     transcriptButton: ["ytd-video-description-transcript-section-renderer button"],
     expandDescription: ["#description-inline-expander #expand", "tp-yt-paper-button#expand"],

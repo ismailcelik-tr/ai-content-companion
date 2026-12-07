@@ -45,8 +45,10 @@ Firefox eklentisi. Mac ve Windows'ta aynı imzalı XPI kullanılır.
 9. Sığmıyorsa `windows.create({ type: "popup" })` ile eklentinin küçük
    penceresi açılır. Pencere içerik boyutunu ve durumu yazar, iki seçenek
    sunar:
-   - Tek parça kopyala ve ChatGPT'yi aç.
-   - Parçalara böl: parçaları sırayla kopyalatan adımlar.
+   - Kopyala ve ChatGPT'yi aç. ChatGPT, işlemin başladığı pencerede yeni
+     sekmede açılır; küçük pencere açık kalır ve kopyalanan metni gösterir.
+   - Parçalara böl: parçaları sırayla kopyalatan adımlar. İçerik tek
+     parçaya sığıyorsa bu seçenek gösterilmez.
    Kopyalama penceredeki tıklamayla yapılır; ayrı bir "pano başarısız"
    sayfası yoktur. İçerik kırpılmaz.
 10. ChatGPT DOM'una dokunulmaz: composer doldurulmaz, Send tıklanmaz.

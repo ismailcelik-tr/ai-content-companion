@@ -74,7 +74,7 @@ async function summarizeArticle(tab) {
   }
 
   const { article } = extracted;
-  return deliver(buildArticlePrompt(article, newNonce()), article.title);
+  return deliver(buildArticlePrompt(article, newNonce()), { title: article.title, windowId: tab.windowId });
 }
 
 async function summarizeVideo(tab) {
@@ -84,5 +84,5 @@ async function summarizeVideo(tab) {
   }
 
   const { video } = extracted;
-  return deliver(buildVideoPrompt(video, newNonce()), video.title);
+  return deliver(buildVideoPrompt(video, newNonce()), { title: video.title, windowId: tab.windowId });
 }

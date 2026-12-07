@@ -4,9 +4,10 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { runPipeline } from "../../extension/background/pipeline.js";
 
 const EXTRACT_DELAY_MS = 30;
+const LONG_TEXT_CHARS = 10000;
 
-function fakeBrowser() {
-  const calls = { tabsCreated: [], notifications: [], badges: [] };
+function fakeBrowser(text = "Body") {
+  const calls = { tabsCreated: [], notifications: [], badges: [], stored: [], windowsCreated: [] };
   globalThis.browser = {
     scripting: {
       async executeScript({ func }) {
@@ -15,13 +16,15 @@ function fakeBrowser() {
         }
 
         await sleep(EXTRACT_DELAY_MS);
-        return [{ result: { ok: true, article: { title: "T", url: "https://news.example/a", text: "Body" } } }];
+        return [{ result: { ok: true, article: { title: "T", url: "https://news.example/a", text } } }];
       },
     },
     tabs: { create: async (props) => calls.tabsCreated.push(props) },
     notifications: { create: async (props) => calls.notifications.push(props) },
     action: { setBadgeText: async (props) => calls.badges.push(props) },
     runtime: { getURL: (path) => `moz-extension://test/${path}` },
+    storage: { session: { set: async (items) => calls.stored.push(items) } },
+    windows: { create: async (props) => calls.windowsCreated.push(props) },
   };
   return calls;
 }
@@ -48,4 +51,11 @@ test("a finished run can be started again on the same tab", async () => {
   await runPipeline(tab);
   await runPipeline(tab);
   assert.equal(calls.tabsCreated.length, 2);
+});
+
+test("the long-content payload remembers the source window", async () => {
+  const calls = fakeBrowser("x".repeat(LONG_TEXT_CHARS));
+  await runPipeline({ id: 10, windowId: 3, url: "https://news.example/a" });
+  assert.equal(calls.windowsCreated.length, 1);
+  assert.equal(calls.stored[0].pendingPrompt.windowId, 3);
 });

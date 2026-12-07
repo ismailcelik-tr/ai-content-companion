@@ -63,6 +63,11 @@ Firefox eklentisi. Mac ve Windows'ta aynı imzalı XPI kullanılır.
     devre dışıysa dokunulmaz. Kısa içerikte de `chatgpt.com` izni varsa
     sayfaya script enjekte edilir; izin yoksa atlanır. Başarısızlık
     aktarımı engellemez.
+12. Kısa içerik kendiliğinden gönderilir (kullanıcı kararı, 2026-12-07):
+    önce "Düşünme" açılmaya çalışılır ve butonun açıldığı beklenir, sonra
+    yazı kutusunda metin varsa ve "Gönder" tıklanabilirse tıklanır. Bu
+    koşullar sağlanmazsa mesaj gönderilmeden kalır. Uzun içerik ve
+    parçalara bölme göndermez (karar 10 geçerli).
 
 ### Prompt
 

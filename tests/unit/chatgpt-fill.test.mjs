@@ -113,7 +113,11 @@ function thinkingButton(pressed, extra = "") {
 
 function countClicks(w) {
   let clicks = 0;
-  w.document.querySelector("button").addEventListener("click", () => clicks++);
+  const button = w.document.querySelector("button");
+  button.addEventListener("click", () => {
+    clicks++;
+    button.setAttribute("aria-pressed", "true");
+  });
   return () => clicks;
 }
 
@@ -146,7 +150,11 @@ test("a thinking button rendered after load is still clicked", async () => {
   let clicks = 0;
   w.setTimeout(() => {
     w.document.body.innerHTML = thinkingButton(false);
-    w.document.querySelector("button").addEventListener("click", () => clicks++);
+    const button = w.document.querySelector("button");
+    button.addEventListener("click", () => {
+      clicks++;
+      button.setAttribute("aria-pressed", "true");
+    });
   }, 10);
   const r = await w.ACC.enableThinking(w.document, FAST);
   assert.equal(r.ok, true);
@@ -157,4 +165,70 @@ test("a page without a thinking button reports it", async () => {
   const w = load('<div id="prompt-textarea" contenteditable="true"></div>');
   const r = await w.ACC.enableThinking(w.document, FAST);
   assert.deepEqual({ ...r }, { ok: false, code: "THINKING_NOT_FOUND" });
+});
+
+test("a thinking toggle that does not turn on reports it", async () => {
+  const w = load(thinkingButton(false));
+  const r = await w.ACC.enableThinking(w.document, FAST);
+  assert.deepEqual({ ...r }, { ok: false, code: "THINKING_NOT_CONFIRMED" });
+});
+
+const SEND = '<button type="submit" aria-label="Gönder"><svg class="icon-primary-action"></svg></button>';
+
+function composer(text, send = SEND) {
+  return `<div id="prompt-textarea" contenteditable="true">${text}</div>${send}`;
+}
+
+function countSends(w) {
+  let sends = 0;
+  w.document.addEventListener("click", (e) => {
+    if (e.target.closest('button[type="submit"]')) {
+      sends++;
+    }
+  });
+  return () => sends;
+}
+
+test("a filled composer is sent once", async () => {
+  const w = load(composer("<p>summarize this</p>"));
+  const sends = countSends(w);
+  const r = await w.ACC.submitComposer(w.document, FAST);
+  assert.equal(r.ok, true);
+  assert.equal(sends(), 1);
+});
+
+test("an empty composer is not sent", async () => {
+  const w = load(composer("<p></p>"));
+  const sends = countSends(w);
+  const r = await w.ACC.submitComposer(w.document, FAST);
+  assert.deepEqual({ ...r }, { ok: false, code: "SUBMIT_NOT_READY" });
+  assert.equal(sends(), 0);
+});
+
+test("a send button that stays disabled is not clicked", async () => {
+  const w = load(composer("<p>summarize this</p>", SEND.replace("<button", "<button disabled")));
+  const sends = countSends(w);
+  const r = await w.ACC.submitComposer(w.document, FAST);
+  assert.deepEqual({ ...r }, { ok: false, code: "SUBMIT_NOT_READY" });
+  assert.equal(sends(), 0);
+});
+
+test("a send button enabled after load is clicked", async () => {
+  const w = load(composer("<p>summarize this</p>", SEND.replace("<button", "<button disabled")));
+  const sends = countSends(w);
+  w.setTimeout(() => w.document.querySelector("button").removeAttribute("disabled"), 10);
+  const r = await w.ACC.submitComposer(w.document, FAST);
+  assert.equal(r.ok, true);
+  assert.equal(sends(), 1);
+});
+
+test("text that arrives after load is sent", async () => {
+  const w = load(composer(""));
+  const sends = countSends(w);
+  w.setTimeout(() => {
+    w.document.getElementById("prompt-textarea").innerHTML = "<p>summarize this</p>";
+  }, 10);
+  const r = await w.ACC.submitComposer(w.document, FAST);
+  assert.equal(r.ok, true);
+  assert.equal(sends(), 1);
 });

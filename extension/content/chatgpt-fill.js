@@ -1,14 +1,18 @@
 // Classic content script, injected again on every run: no top-level const/let/class.
-// Fills ChatGPT's composer and turns thinking on; sending stays with the user.
+// Fills ChatGPT's composer, turns thinking on and sends a prefilled prompt.
 (function () {
   const COMPOSER_TIMEOUT_MS = 15000;
   const THINKING_TIMEOUT_MS = 5000;
+  const THINKING_CONFIRM_MS = 2000;
+  const SUBMIT_TIMEOUT_MS = 10000;
 
   const Code = Object.freeze({
     COMPOSER_NOT_FOUND: "COMPOSER_NOT_FOUND",
     FILL_FAILED: "FILL_FAILED",
     THINKING_NOT_FOUND: "THINKING_NOT_FOUND",
     THINKING_UNAVAILABLE: "THINKING_UNAVAILABLE",
+    THINKING_NOT_CONFIRMED: "THINKING_NOT_CONFIRMED",
+    SUBMIT_NOT_READY: "SUBMIT_NOT_READY",
   });
 
   // ChatGPT markup changes without notice: tried in order.
@@ -16,6 +20,9 @@
 
   // The toggle's label is localized ("Düşünme"); its icon is not.
   const THINKING_ICON = 'use[href*="icon-brain"]';
+
+  // The send button's label is localized ("Gönder"); tried in order.
+  const SUBMIT = ['button[type="submit"]:has(.icon-primary-action)', 'form button[type="submit"]'];
 
   function findComposer(doc) {
     for (const selector of COMPOSER) {
@@ -30,6 +37,32 @@
 
   function findThinking(doc) {
     return doc.querySelector(THINKING_ICON)?.closest("button") ?? null;
+  }
+
+  function isEnabled(button) {
+    return !button.disabled && button.getAttribute("aria-disabled") !== "true";
+  }
+
+  function hasText(el) {
+    const text = el.tagName === "TEXTAREA" ? el.value : el.textContent;
+    return text.trim() !== "";
+  }
+
+  // Ready only with text in the composer and an enabled send button.
+  function findReadySubmit(doc) {
+    const el = findComposer(doc);
+    if (!el || !hasText(el)) {
+      return null;
+    }
+
+    for (const selector of SUBMIT) {
+      const button = doc.querySelector(selector);
+      if (button) {
+        return isEnabled(button) ? button : null;
+      }
+    }
+
+    return null;
   }
 
   function waitFor(doc, find, timeoutMs) {
@@ -53,7 +86,8 @@
       });
 
       const timer = setTimeout(() => done(null), timeoutMs);
-      observer.observe(doc.documentElement, { childList: true, subtree: true });
+      // Attributes too: the send button turns enabled and the toggle pressed in place.
+      observer.observe(doc.documentElement, { childList: true, subtree: true, characterData: true, attributes: true });
     });
   }
 
@@ -102,8 +136,24 @@
       return { ok: true };
     }
 
-    if (button.disabled || button.getAttribute("aria-disabled") === "true") {
+    if (!isEnabled(button)) {
       return { ok: false, code: Code.THINKING_UNAVAILABLE };
+    }
+
+    // Sending before the toggle settles would send without thinking.
+    button.click();
+    const pressed = (d) => (findThinking(d)?.getAttribute("aria-pressed") === "true" ? true : null);
+    if (!(await waitFor(doc, pressed, opts.timeoutMs ?? THINKING_CONFIRM_MS))) {
+      return { ok: false, code: Code.THINKING_NOT_CONFIRMED };
+    }
+
+    return { ok: true };
+  }
+
+  async function submitComposer(doc, opts = {}) {
+    const button = await waitFor(doc, findReadySubmit, opts.timeoutMs ?? SUBMIT_TIMEOUT_MS);
+    if (!button) {
+      return { ok: false, code: Code.SUBMIT_NOT_READY };
     }
 
     button.click();
@@ -113,4 +163,5 @@
   globalThis.ACC = globalThis.ACC || {};
   globalThis.ACC.fillComposer = fillComposer;
   globalThis.ACC.enableThinking = enableThinking;
+  globalThis.ACC.submitComposer = submitComposer;
 })();

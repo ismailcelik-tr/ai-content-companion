@@ -1,9 +1,14 @@
 import { ErrorCode } from "./errors.js";
 
 const ARTICLE_FILES = ["vendor/Readability.js", "content/article-extractor.js"];
+const VIDEO_FILES = ["content/youtube-transcript.js"];
 
 export function extractArticleFromTab(tabId) {
   return runInTab(tabId, ARTICLE_FILES, () => globalThis.ACC.extractArticle(document));
+}
+
+export function extractVideoFromTab(tabId) {
+  return runInTab(tabId, VIDEO_FILES, () => globalThis.ACC.extractTranscript(document));
 }
 
 // Loads the scripts first, then calls into them: a function result is

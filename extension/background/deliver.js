@@ -1,5 +1,5 @@
 import { planTransfer, TransferMode } from "../chatgpt/transfer.js";
-import { ErrorCode } from "./errors.js";
+import { openLongContent } from "./pending.js";
 
 export async function deliver(prompt, title) {
   const plan = planTransfer(prompt);
@@ -8,6 +8,6 @@ export async function deliver(prompt, title) {
     return { ok: true };
   }
 
-  // Long-content window arrives in plan Task 6.
-  return { ok: false, code: ErrorCode.UNKNOWN };
+  await openLongContent({ prompt, title });
+  return { ok: true };
 }

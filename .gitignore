@@ -1,0 +1,8 @@
+node_modules/
+dist/
+release/
+web-ext-artifacts/
+.env
+.env.*
+.amo-upload-uuid
+.DS_Store

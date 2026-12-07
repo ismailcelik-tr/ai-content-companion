@@ -45,13 +45,19 @@ Firefox eklentisi. Mac ve Windows'ta aynı imzalı XPI kullanılır.
 9. Sığmıyorsa `windows.create({ type: "popup" })` ile eklentinin küçük
    penceresi açılır. Pencere içerik boyutunu ve durumu yazar, iki seçenek
    sunar:
-   - Kopyala ve ChatGPT'yi aç. ChatGPT, işlemin başladığı pencerede yeni
-     sekmede açılır; küçük pencere açık kalır ve kopyalanan metni gösterir.
+   - ChatGPT'yi aç ve yapıştır. Metin panoya da kopyalanır. ChatGPT,
+     işlemin başladığı pencerede yeni sekmede açılır ve yazı kutusu
+     doldurulur (karar 10). Doldurulamazsa küçük pencere öne gelir ve
+     Cmd/Ctrl+V ile yapıştırmayı söyler.
    - Parçalara böl: parçaları sırayla kopyalatan adımlar. İçerik tek
      parçaya sığıyorsa bu seçenek gösterilmez.
    Kopyalama penceredeki tıklamayla yapılır; ayrı bir "pano başarısız"
    sayfası yoktur. İçerik kırpılmaz.
-10. ChatGPT DOM'una dokunulmaz: composer doldurulmaz, Send tıklanmaz.
+10. Uzun içerikte ChatGPT'nin yazı kutusu content script ile doldurulur
+    (kullanıcı kararı, 2026-12-07): sahte bir `paste` olayı, olmazsa
+    `insertText`. Send asla tıklanmaz; göndermek kullanıcıda kalır.
+    Bedeli `https://chatgpt.com/*` host izni ve ChatGPT arayüzü
+    değiştikçe kırılma riski; kırılırsa pano yedeği kalır.
 
 ### Prompt
 
@@ -72,7 +78,8 @@ Firefox eklentisi. Mac ve Windows'ta aynı imzalı XPI kullanılır.
     değişmez.
 16. İzinler: `activeTab`, `scripting`, `menus`, `notifications`,
     `clipboardWrite`, `storage` (uzun içerik penceresine veri aktarımı için
-    `storage.session`), host: `*://www.youtube.com/*`.
+    `storage.session`), host: `*://www.youtube.com/*`,
+    `https://chatgpt.com/*` (yazı kutusunu doldurmak için, karar 10).
 17. `data_collection_permissions.required`: `websiteContent`,
     `browsingActivity` (sayfa içeriği ve URL'i ChatGPT'ye gider).
 18. Eşikler (URL uzunluğu, parça boyutu) koddaki adlandırılmış sabitlerdir.
@@ -134,8 +141,6 @@ Firefox eklentisi. Mac ve Windows'ta aynı imzalı XPI kullanılır.
 
 ## Reddedilen seçenekler
 
-- ChatGPT composer'ını content script ile doldurmak: chatgpt.com host izni
-  ister, ChatGPT arayüzü değiştikçe kırılır.
 - Her içeriği yalnız panoya kopyalamak: kısa içerikte gereksiz adım.
 - Uzun içerikte kısa bir "giriş mesajı" ile ChatGPT açmak: `?q=` mesajı
   gönderebildiği için boşa bir tur harcar.

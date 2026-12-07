@@ -2,9 +2,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
 import { runPipeline } from "../../extension/background/pipeline.js";
+import { MAX_PREFILL_URL_LENGTH } from "../../extension/chatgpt/transfer.js";
 
 const EXTRACT_DELAY_MS = 30;
-const LONG_TEXT_CHARS = 10000;
+const LONG_TEXT_CHARS = MAX_PREFILL_URL_LENGTH;
 
 function fakeBrowser(text = "Body") {
   const calls = { tabsCreated: [], notifications: [], badges: [], stored: [], windowsCreated: [] };

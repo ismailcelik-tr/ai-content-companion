@@ -57,8 +57,11 @@
 
   // A paste event lets the editor treat the text as a user paste (long text
   // may become an attachment). insertText covers editors that ignore it.
+  // ChatGPT restores an unsent draft; selecting it first makes both replace it.
   function fillEditor(doc, el, text) {
     el.focus();
+    doc.getSelection().selectAllChildren(el);
+
     const data = new DataTransfer();
     data.setData("text/plain", text);
     const paste = new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true });

@@ -39,6 +39,18 @@ test("an editor that handles paste receives the text as plain-text clipboard dat
   assert.equal(pasted, TEXT);
 });
 
+test("an unsent draft left in the editor is selected so the paste replaces it", async () => {
+  const w = load('<div id="prompt-textarea" contenteditable="true"><p>old draft</p></div>');
+  let selected = null;
+  w.document.getElementById("prompt-textarea").addEventListener("paste", (e) => {
+    e.preventDefault();
+    selected = w.getSelection().toString();
+  });
+  const r = await w.ACC.fillComposer(w.document, TEXT, FAST);
+  assert.equal(r.ok, true);
+  assert.equal(selected, "old draft");
+});
+
 test("an editor that ignores paste gets the text through insertText", async () => {
   const w = load('<div id="prompt-textarea" contenteditable="true"></div>');
   const commands = [];

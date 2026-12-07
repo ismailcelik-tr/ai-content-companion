@@ -76,3 +76,9 @@ test("scripts can be injected twice into the same page", () => {
   const w = loadContentWindow(fixture("news-article.html"), URL_A, [...FILES, ...FILES]);
   assert.equal(w.ACC.extractArticle(w.document).ok, true);
 });
+
+test("a long consent wall over an empty app is insufficient content", () => {
+  const { r } = extract("cookie-wall-long.html");
+  assert.equal(r.ok, false);
+  assert.equal(r.code, "INSUFFICIENT_CONTENT");
+});

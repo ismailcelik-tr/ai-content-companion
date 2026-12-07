@@ -13,9 +13,14 @@
 
   // YouTube markup changes without notice: each entry lists selectors tried in order.
   const SELECTORS = Object.freeze({
-    segment: ["ytd-transcript-segment-renderer", "transcript-segment-view-model"],
+    // Only an open panel: a hidden one can still hold an earlier video's transcript.
+    segment: [
+      'ytd-engagement-panel-section-list-renderer[visibility="ENGAGEMENT_PANEL_VISIBILITY_EXPANDED"] ytd-transcript-segment-renderer',
+      'ytd-engagement-panel-section-list-renderer[visibility="ENGAGEMENT_PANEL_VISIBILITY_EXPANDED"] transcript-segment-view-model',
+    ],
     timestamp: [".segment-timestamp", ".ytwTranscriptSegmentViewModelTimestamp"],
     text: [".segment-text", ".yt-core-attributed-string"],
+    metadata: ["ytd-watch-metadata"],
     transcriptButton: ["ytd-video-description-transcript-section-renderer button"],
     expandDescription: ["#description-inline-expander #expand", "tp-yt-paper-button#expand"],
     language: ["ytd-transcript-footer-renderer #label-text", "ytd-transcript-footer-renderer yt-dropdown-menu"],
@@ -57,7 +62,7 @@
     const findSegments = () => queryAll(doc, SELECTORS.segment);
 
     if (!present(findSegments())) {
-      const opened = await openPanel(doc, buttonWaitMs);
+      const opened = await openPanel(doc, timeoutMs, buttonWaitMs);
       if (!opened) {
         return fail(Code.NO_TRANSCRIPT);
       }
@@ -68,7 +73,12 @@
       }
     }
 
-    const segments = (await settle(findSegments, settleMs)).map(parseSegment).filter((s) => s.text);
+    const settled = await settle(findSegments, settleMs, timeoutMs);
+    if (!settled) {
+      return fail(Code.TRANSCRIPT_TIMEOUT);
+    }
+
+    const segments = settled.map(parseSegment).filter((s) => s.text);
     if (!segments.length) {
       return fail(Code.TRANSCRIPT_EMPTY);
     }
@@ -76,13 +86,28 @@
     return { ok: true, video: { ...readVideo(doc), segments } };
   }
 
-  async function openPanel(doc, buttonWaitMs) {
-    let button = query(doc, SELECTORS.transcriptButton);
-    if (!button) {
-      query(doc, SELECTORS.expandDescription)?.click();
-      button = await waitFor(doc, () => query(doc, SELECTORS.transcriptButton), buttonWaitMs);
-    }
+  // After a Shorts redirect the page may still be rendering: wait for the
+  // video metadata first, then expand the description once it exists.
+  async function openPanel(doc, timeoutMs, buttonWaitMs) {
+    await waitFor(doc, () => query(doc, SELECTORS.metadata), timeoutMs);
 
+    let expanded = false;
+    const findButton = () => {
+      const found = query(doc, SELECTORS.transcriptButton);
+      if (found || expanded) {
+        return found;
+      }
+
+      const expand = query(doc, SELECTORS.expandDescription);
+      if (expand) {
+        expanded = true;
+        expand.click();
+      }
+
+      return query(doc, SELECTORS.transcriptButton);
+    };
+
+    const button = await waitFor(doc, findButton, buttonWaitMs);
     if (!button) {
       return false;
     }
@@ -117,9 +142,11 @@
   }
 
   // Long transcripts may render in batches; wait until the count stops growing.
-  async function settle(find, settleMs) {
+  // Returns null if it is still growing at the deadline.
+  async function settle(find, settleMs, timeoutMs) {
+    const deadline = Date.now() + timeoutMs;
     let current = find();
-    for (;;) {
+    while (Date.now() < deadline) {
       await sleep(settleMs);
       const next = find();
       if (next.length === current.length) {
@@ -128,6 +155,8 @@
 
       current = next;
     }
+
+    return null;
   }
 
   function parseSegment(el) {

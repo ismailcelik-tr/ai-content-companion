@@ -2,7 +2,12 @@
 (function () {
   const MIN_ARTICLE_CHARS = 300;
   const INSUFFICIENT_CONTENT = "INSUFFICIENT_CONTENT";
-  const NOISE = "nav, aside, footer, header, script, style, noscript, form, [aria-hidden=true]";
+  // Consent walls are long enough to pass as an article; never send them.
+  const CONSENT = [
+    '[id*="consent" i]', '[class*="consent" i]', '[id*="cookie" i]', '[class*="cookie" i]',
+    '[id^="sp_message" i]', '[aria-modal="true"]',
+  ].map((selector) => `body ${selector}`).join(", ");
+  const NOISE = `nav, aside, footer, header, script, style, noscript, form, [aria-hidden=true], ${CONSENT}`;
   const SKIPPED = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "TEMPLATE"]);
   const CELLS = new Set(["TD", "TH"]);
   const BLOCKS = new Set([
@@ -32,7 +37,9 @@
 
   function parseWithReadability(doc) {
     try {
-      return new Readability(doc.cloneNode(true), { serializer: (el) => el }).parse();
+      const copy = doc.cloneNode(true);
+      copy.querySelectorAll(CONSENT).forEach((el) => el.remove());
+      return new Readability(copy, { serializer: (el) => el }).parse();
     } catch (error) {
       console.warn("Readability failed", error);
       return null;

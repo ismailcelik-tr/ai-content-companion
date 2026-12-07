@@ -11,7 +11,18 @@ const KIND_ERRORS = Object.freeze({
   [PageKind.UNSUPPORTED]: ErrorCode.UNSUPPORTED_PAGE,
 });
 
+const BUSY_BADGE = "…";
+
+// Extraction can take seconds; a second click must not open a second ChatGPT tab.
+const running = new Set();
+
 export async function runPipeline(tab) {
+  if (running.has(tab?.id)) {
+    return;
+  }
+
+  running.add(tab?.id);
+  await setBadge(tab?.id, BUSY_BADGE);
   try {
     const outcome = await summarize(tab);
     if (!outcome.ok) {
@@ -20,6 +31,17 @@ export async function runPipeline(tab) {
   } catch (error) {
     console.error(error);
     await notify(messageFor(ErrorCode.UNKNOWN));
+  } finally {
+    running.delete(tab?.id);
+    await setBadge(tab?.id, "");
+  }
+}
+
+async function setBadge(tabId, text) {
+  try {
+    await browser.action.setBadgeText({ tabId, text });
+  } catch (error) {
+    console.warn("Badge update failed", error);
   }
 }
 

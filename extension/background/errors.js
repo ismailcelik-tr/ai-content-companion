@@ -18,7 +18,7 @@ const MESSAGES = Object.freeze({
   [ErrorCode.TRANSCRIPT_TIMEOUT]: "Transcript paneli açılamadı ya da yüklenmedi. YouTube arayüzü değişmiş olabilir; sayfayı yenileyip tekrar dene.",
   [ErrorCode.TRANSCRIPT_EMPTY]: "Transcript boş geldi. Video özetlenmedi.",
   [ErrorCode.SHORTS_PERMISSION]: "Shorts için YouTube izni gerekiyor. about:addons → AI Content Companion → İzinler bölümünden www.youtube.com iznini aç.",
-  [ErrorCode.INJECTION_FAILED]: "Sayfanın içeriğine erişilemedi. Sayfayı yenileyip tekrar dene.",
+  [ErrorCode.INJECTION_FAILED]: "Sayfanın içeriğine erişilemedi. Sayfa bir PDF ise desteklenmiyor; değilse sayfayı yenileyip tekrar dene.",
   [ErrorCode.UNKNOWN]: "Beklenmeyen bir hata oluştu.",
 });
 

@@ -25,7 +25,7 @@ function fakeBrowser(text = "Body") {
     notifications: { create: async (props) => calls.notifications.push(props) },
     action: { setBadgeText: async (props) => calls.badges.push(props) },
     runtime: { getURL: (path) => `moz-extension://test/${path}` },
-    storage: { session: { set: async (items) => calls.stored.push(items) } },
+    storage: { session: { get: async () => ({}), set: async (items) => calls.stored.push(items) } },
     windows: { create: async (props) => calls.windowsCreated.push(props) },
   };
   return calls;

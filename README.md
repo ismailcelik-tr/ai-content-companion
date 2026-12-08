@@ -3,8 +3,8 @@
 Aktif sekmedeki makaleyi ya da YouTube videosunun transcript'ini çıkarıp ChatGPT web arayüzünde özetlenmeye hazırlayan kişisel Firefox eklentisi. OpenAI API'si kullanmaz; mevcut ChatGPT aboneliğinle `chatgpt.com` üzerinden çalışır.
 
 - **Toolbar ikonu** ya da sayfada **sağ tık → "ChatGPT ile özetle"**: ikisi de aynı işi yapar.
-- Kısa içerik `https://chatgpt.com/?q=…` adresiyle açılır.
-- ChatGPT bağlantısına sığmayan içerikte küçük bir pencere açılır: ChatGPT'yi açıp metni yazı kutusuna yapıştır ya da parçalara böl. Eklenti mesajı hiçbir zaman göndermez.
+- Kısa içerik `https://chatgpt.com/?q=…` adresiyle açılır, "Düşünme" açılır ve mesaj gönderilir.
+- ChatGPT bağlantısına sığmayan içerikte küçük bir pencere açılır: ChatGPT'yi açıp metni yazı kutusuna yapıştır ya da parçalara böl. Uzun içerikte eklenti mesajı göndermez.
 
 Tasarım kararları: [`docs/superpowers/specs/2026-12-07-ai-content-companion-design.md`](docs/superpowers/specs/2026-12-07-ai-content-companion-design.md).
 
@@ -128,7 +128,7 @@ Bu akışlar tarayıcı ve ChatGPT oturumu gerektirdiği için otomatik test edi
 
 | # | Senaryo | Beklenen |
 |---|---|---|
-| 1 | Kısa haber sayfası, toolbar ikonu | ChatGPT yeni sekmede, prompt ile açılır. |
+| 1 | Kısa haber sayfası, toolbar ikonu | ChatGPT yeni sekmede açılır, "Düşünme" açılır, mesaj kendiliğinden gönderilir. |
 | 2 | Aynı sayfa, sağ tık → ChatGPT ile özetle | 1 ile aynı prompt. |
 | 3 | Uzun teknik makale | Uzun içerik penceresi açılır. "ChatGPT'yi aç ve yapıştır": ChatGPT ana pencerede açılır, metin yazı kutusunda (ya da ek olarak) durur, gönderilmez. Parçalı kopyalama çalışır. Metin `<<<END_SOURCE …>>>` ile biter. |
 | 4 | Reklam ve menüsü yoğun sayfa | Prompt'ta menü, reklam, çerez metni yok. |
@@ -156,6 +156,7 @@ Bu akışlar tarayıcı ve ChatGPT oturumu gerektirdiği için otomatik test edi
 - Çok uzun içerik ChatGPT'nin mesaj sınırını aşabilir; pencere bu durumda parçalara bölmeyi önerir.
 - **ChatGPT yazı kutusu doldurma kırılabilir.** Uzun içerikte eklenti ChatGPT'nin yazı kutusunu doldurur; ChatGPT arayüzü değişirse bu çalışmaz. Metin her durumda panoya da kopyalanır; Cmd/Ctrl+V ile yapıştırabilirsin. Seçiciler `extension/content/chatgpt-fill.js` içindedir.
 - **"Düşünme" modunu açma kırılabilir.** Buton beyin ikonundan bulunur; ChatGPT ikonu ya da butonu değiştirirse mod kapalı kalır, aktarım etkilenmez. `chatgpt.com` izni kapalıysa mod açılmaz.
+- **Otomatik gönderme kırılabilir.** Kısa içerikte "Gönder" butonu `type="submit"` ve ikon sınıfından bulunur. Bulunamazsa, 10 saniyede tıklanabilir olmazsa ya da `chatgpt.com` izni kapalıysa mesaj gönderilmeden yazı kutusunda kalır.
 
 ## Sorun giderme
 

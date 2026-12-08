@@ -70,21 +70,26 @@ export async function fillChatGpt(tabId, text) {
   return FillOutcome.FILLED;
 }
 
-// Optional and never rejects: callers do not await it. Without the
-// chatgpt.com permission ChatGPT opens as before.
-export async function enableThinking(tabId) {
+// For a prompt ChatGPT prefilled from the URL. Thinking is attempted, not
+// required. Never rejects: callers do not await it. Without the chatgpt.com
+// permission the prompt waits unsent, as before.
+export async function sendPrompt(tabId) {
   try {
     if (!(await hasPermission())) {
       return false;
     }
 
     await inject(tabId);
+    await clickThinking(tabId);
+    const [injection] = await browser.scripting.executeScript({
+      target: { tabId },
+      func: () => globalThis.ACC.submitComposer(document),
+    });
+    return injection?.result?.ok === true;
   } catch (error) {
-    console.warn("ChatGPT thinking toggle failed", error);
+    console.warn("ChatGPT send failed", error);
     return false;
   }
-
-  return clickThinking(tabId);
 }
 
 function waitForLoad(tabId) {

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { enableThinking, fillChatGpt, FillOutcome } from "../../extension/chatgpt/fill.js";
+import { fillChatGpt, FillOutcome, sendPrompt } from "../../extension/chatgpt/fill.js";
 
 function fakeBrowser({ granted = true, fillResult = { ok: true } } = {}) {
   const calls = { scripts: [] };
@@ -80,23 +80,49 @@ test("a thinking failure does not undo a fill", async () => {
   assert.equal(await fillChatGpt(5, "prompt text"), FillOutcome.FILLED);
 });
 
-test("thinking is turned on in a tab opened by URL", async () => {
+test("a tab opened by URL gets thinking turned on, then the prompt sent", async () => {
   const calls = fakeBrowser();
-  assert.equal(await enableThinking(5), true);
+  assert.equal(await sendPrompt(5), true);
   assert.deepEqual(calls.scripts[0].files, ["content/chatgpt-fill.js"]);
   assert.match(String(calls.scripts[1].func), /enableThinking/);
+  assert.match(String(calls.scripts[2].func), /submitComposer/);
 });
 
-test("without the chatgpt.com permission thinking is skipped", async () => {
+test("a thinking failure still lets the prompt be sent", async () => {
+  const calls = fakeBrowser();
+  const execute = globalThis.browser.scripting.executeScript;
+  globalThis.browser.scripting.executeScript = async (details) => {
+    if (calls.scripts.length === 1) {
+      calls.scripts.push(details);
+      return [{ result: { ok: false, code: "THINKING_NOT_FOUND" } }];
+    }
+    return execute(details);
+  };
+  assert.equal(await sendPrompt(5), true);
+  assert.match(String(calls.scripts[2].func), /submitComposer/);
+});
+
+test("a composer that cannot be sent reports it", async () => {
+  fakeBrowser({ fillResult: { ok: false, code: "SUBMIT_NOT_READY" } });
+  assert.equal(await sendPrompt(5), false);
+});
+
+test("without the chatgpt.com permission nothing is sent", async () => {
   const calls = fakeBrowser({ granted: false });
-  assert.equal(await enableThinking(5), false);
+  assert.equal(await sendPrompt(5), false);
   assert.equal(calls.scripts.length, 0);
 });
 
-test("a permission check that throws does not reject the thinking toggle", async () => {
+test("a permission check that throws does not reject sending", async () => {
   fakeBrowser();
   globalThis.browser.permissions.contains = async () => {
     throw new Error("permissions unavailable");
   };
-  assert.equal(await enableThinking(5), false);
+  assert.equal(await sendPrompt(5), false);
+});
+
+test("long content is filled but never sent", async () => {
+  const calls = fakeBrowser();
+  await fillChatGpt(5, "prompt text");
+  assert.ok(calls.scripts.every((s) => !/submitComposer/.test(String(s.func))));
 });

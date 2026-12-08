@@ -20,8 +20,8 @@ macOS and Windows.
 2. The context menu item appears only in the `page` context. Selected text
    and link targets are not summarized; both entry points always produce
    the same result.
-3. The only user interface is the long-content window (see 9). There is no
-   settings page. All user-facing text is localized: English by default,
+3. There is no extension window (decision 9) and no settings page;
+   feedback comes through notifications. All user-facing text is localized: English by default,
    Turkish when Firefox runs in Turkish (`_locales`).
 
 ### Content extraction
@@ -48,26 +48,23 @@ macOS and Windows.
    Measurement (2026-12-07, Firefox): `?q=` fills the composer and does not
    send. A 48,000-character address opened; 64,000 got HTTP 431 (cookies
    count toward the limit). The limit is 32,000 characters.
-9. Otherwise the extension's small window opens
-   (`windows.create({ type: "popup" })`). It shows the content size and
-   status and offers two options:
-   - Open ChatGPT and paste. The text is also copied to the clipboard.
-     ChatGPT opens in a new tab of the window the run started from, and its
-     composer is filled (decision 10). If filling fails, the small window
-     comes to the front and says to paste with Cmd/Ctrl+V.
-   - Split into parts: steps that copy the parts in order. Hidden when the
-     content fits in one part.
-   Copying happens on a click in the window; there is no separate
-   "clipboard failed" page. Content is never truncated.
+9. Otherwise ChatGPT opens in a new tab of the window the run started
+   from; its composer is filled (decision 10) and sent (decision 12). If
+   filling fails or the `chatgpt.com` permission is off, the text is copied
+   to the clipboard and a notification says to paste with Cmd/Ctrl+V.
+   There is no extension window and no splitting into parts (user decision,
+   2026-12-08). Measured 2026-12-08: about 150,000 characters were sent;
+   at about 300,000 ChatGPT disables Send ("Message too long") and the text
+   stays unsent. Content is never truncated.
 10. For long content, ChatGPT's composer is filled by a content script (user
     decision, 2026-12-07): a synthetic `paste` event, falling back to
     `insertText`. Either counts only once the composer holds the text:
     ChatGPT cancels a synthetic paste without inserting it (#23). The
     script is injected by an absolute path, since Firefox resolves a
     relative one against the calling page. A filled composer is sent as in
-    decision 12 (user decision, 2026-12-08). The cost is the `https://chatgpt.com/*` host permission and
-    breakage when ChatGPT's interface changes; the clipboard copy remains as
-    a fallback.
+    decision 12 (user decision, 2026-12-08). The cost is the
+    `https://chatgpt.com/*` host permission and breakage when ChatGPT's
+    interface changes; the clipboard copy remains as a fallback.
 11. When ChatGPT opens, its "Thinking" mode is turned on (user decision,
     2026-12-07): the button with the brain icon is clicked if
     `aria-pressed="false"`; when already on or disabled, it is left alone.
@@ -78,12 +75,8 @@ macOS and Windows.
     "Thinking" is attempted and the button is awaited, then "Send" is
     clicked if the composer holds text and the button is enabled. If these
     conditions are not met, the message stays unsent. Long content is sent
-    the same way once filled (decision 10); split parts are never sent.
-13. The long-content window cannot be kept on top (Firefox
-    `windows.create` does not support it). So forgotten windows do not pile
-    up (user decision, 2026-12-07): after a successful paste the window
-    closes itself, and a new window closes the previous one. When splitting
-    and after a failed paste the window stays open.
+    the same way once filled (decision 10).
+13. Removed with the long-content window (2026-12-08).
 
 ### Prompt
 
@@ -105,8 +98,7 @@ macOS and Windows.
 18. Gecko ID: `ai-content-companion@ismailcelik-tr`. It does not change
     after the first signing.
 19. Permissions: `activeTab`, `scripting`, `menus`, `notifications`,
-    `clipboardWrite`, `storage` (`storage.session` passes data to the
-    long-content window); host: `*://www.youtube.com/*`,
+    `clipboardWrite` (the fallback copy in decision 9); host: `*://www.youtube.com/*`,
     `https://chatgpt.com/*` (composer, Thinking and Send; decisions 10–12).
 20. `data_collection_permissions.required`: `websiteContent`,
     `browsingActivity` (page content and URL go to ChatGPT).
@@ -131,7 +123,7 @@ macOS and Windows.
 
 27. Pure logic is developed test-first with Node's built-in `node --test`
     runner and `jsdom`: prompt building, the transfer decision (URL /
-    window), splitting, Readability and the fallback on saved HTML
+    fill), Readability and the fallback on saved HTML
     fixtures, transcript DOM parsing, composer filling, locales.
 28. The toolbar, the context menu, and the real YouTube and ChatGPT flows
     are verified by hand; the README holds the checklist.
@@ -143,7 +135,6 @@ macOS and Windows.
 
 ## Open questions
 
-- Part size and the size at which splitting is recommended (unmeasured).
 - Whether `data_collection_permissions` is required for unlisted add-ons;
   it is declared either way.
 - Automatic updates: a public repository could host an `update_url`
@@ -168,8 +159,11 @@ macOS and Windows.
   short content.
 - Opening ChatGPT with a short "intro message" for long content: `?q=` can
   send it, wasting a turn.
-- A separate "clipboard failed" fallback page: the long-content window does
-  this job.
+- A separate "clipboard failed" fallback page: the notification says to
+  paste by hand.
+- The long-content window and splitting into parts (removed 2026-12-08):
+  filling and sending made them unnecessary; content past ChatGPT's limit
+  (between about 150,000 and 300,000 characters) is not expected.
 - Bundling with esbuild: it triggers AMO's source code upload requirement.
 - Buttons in notifications: Firefox's `notifications` API does not support
   them.

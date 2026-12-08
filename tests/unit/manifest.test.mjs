@@ -19,7 +19,7 @@ test("manifest declares data collection", () => {
 });
 
 test("manifest requests only the agreed permissions", () => {
-  assert.deepEqual([...m.permissions].sort(), ["activeTab", "clipboardWrite", "menus", "notifications", "scripting", "storage"]);
+  assert.deepEqual([...m.permissions].sort(), ["activeTab", "clipboardWrite", "menus", "notifications", "scripting"]);
   assert.deepEqual(m.host_permissions, ["*://www.youtube.com/*", "https://chatgpt.com/*"]);
 });
 

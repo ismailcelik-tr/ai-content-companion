@@ -8,13 +8,13 @@ test("short prompts go through the prefill URL", () => {
 });
 
 test("the limit applies to the encoded URL, not the character count", () => {
-  assert.deepEqual(planTransfer("ş".repeat(20), 100), { mode: "window" });
+  assert.deepEqual(planTransfer("ş".repeat(20), 100), { mode: "fill" });
 });
 
 test("a URL exactly at the limit still uses the prefill", () => {
   const exact = "a".repeat(100 - prefillUrl("").length);
   assert.equal(planTransfer(exact, 100).mode, "url");
-  assert.equal(planTransfer(exact + "a", 100).mode, "window");
+  assert.equal(planTransfer(exact + "a", 100).mode, "fill");
 });
 
 test("a prompt whose URL is 31000 characters still opens directly", () => {

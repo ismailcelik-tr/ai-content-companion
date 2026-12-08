@@ -4,7 +4,7 @@ A Firefox extension that extracts the article on the active tab, or a YouTube vi
 
 - **Toolbar icon** or **right-click on a page → "Summarize with ChatGPT"**: both do the same thing.
 - Short content opens `https://chatgpt.com/?q=…`; the extension turns on "Thinking" and sends the message.
-- Content that does not fit in a ChatGPT link opens a small window: open ChatGPT and paste the text into the composer, or split it into parts. Pasted content is sent automatically; split parts are not.
+- Content that does not fit in a ChatGPT link is pasted into ChatGPT's composer and sent. If pasting fails, the text is copied and a notification says to paste it with Cmd/Ctrl+V.
 - The interface is in English, or Turkish when Firefox runs in Turkish. ChatGPT is asked to write the summary in Firefox's language.
 
 Design decisions: [`docs/superpowers/specs/2026-12-07-ai-content-companion-design.md`](docs/superpowers/specs/2026-12-07-ai-content-companion-design.md).
@@ -132,13 +132,13 @@ These flows need a browser and a ChatGPT session, so they are not tested automat
 |---|---|---|
 | 1 | Short news page, toolbar icon | ChatGPT opens in a new tab, "Thinking" turns on, the message is sent. |
 | 2 | Same page, right-click → Summarize with ChatGPT | Same prompt as 1. |
-| 3 | Long technical article | The long-content window opens. "Open ChatGPT and paste": ChatGPT opens in the main window, the text is pasted into the composer and sent; the window closes itself. When copying in parts, the window stays open. A new long-content window closes the previous one. The text ends with `<<<END_SOURCE …>>>`. |
+| 3 | Long technical article, with and without an unsent draft in ChatGPT | ChatGPT opens in the same window, the text replaces any draft and is sent; no extension window opens. The text ends with `<<<END_SOURCE …>>>`. With the `chatgpt.com` permission off: a notification, and the text is on the clipboard. |
 | 4 | Page full of ads and menus | No menus, ads or cookie text in the prompt. |
 | 5 | Page rendered by JavaScript (click after it loads) | The content arrives. |
 | 6 | YouTube video with manual captions | The transcript arrives with timestamps. |
 | 7 | Video with auto-generated captions | The transcript arrives. The classic panel shows the language as "(auto-generated)"; the newer panel ("Bu videoda" in Turkish) shows no language, and the prompt has no language line. |
 | 8 | Video without captions | "no transcript" notification; ChatGPT does not open. |
-| 9 | Video longer than an hour | Long-content window; the transcript is complete. |
+| 9 | Video longer than an hour | As 3; the transcript is complete. |
 | 10 | YouTube Shorts | The tab switches to the watch page; the transcript arrives. |
 | 11 | `about:addons`, or a PDF whose address ends in `.pdf` | "not supported" notification. |
 | 12 | A PDF whose address does not end in `.pdf` (e.g. `arxiv.org/pdf/…`) | "Could not read… PDFs are not supported" notification. |
@@ -156,8 +156,8 @@ These flows need a browser and a ChatGPT session, so they are not tested automat
 - Cookie and consent walls are stripped: elements whose `id` or `class` contains `cookie` or `consent` are removed. Real content named that way (a cookie recipe box) is removed too.
 - A logged-out or unreachable ChatGPT is not detected; you see it in the ChatGPT tab.
 - Selected text and link targets are not summarized; the whole page is always processed.
-- Very long content may exceed ChatGPT's message limit; the window then recommends splitting.
-- **Filling the ChatGPT composer can break.** For long content the extension fills ChatGPT's composer; if ChatGPT's interface changes, this stops working. The text is always copied to the clipboard as well, so you can paste it with Cmd/Ctrl+V. The selectors are in `extension/content/chatgpt-fill.js`.
+- Very long content can exceed ChatGPT's message limit: about 150,000 characters were sent; at about 300,000 ChatGPT disables Send ("Message too long") and the text stays unsent in the composer.
+- **Filling the ChatGPT composer can break.** For long content the extension fills ChatGPT's composer; if ChatGPT's interface changes, this stops working. The text is then copied to the clipboard, so you can paste it with Cmd/Ctrl+V. The selectors are in `extension/content/chatgpt-fill.js`.
 - **Turning on "Thinking" can break.** The button is found by its brain icon; if ChatGPT changes the icon or the button, the mode stays off and the transfer is unaffected. Without the `chatgpt.com` permission the mode is not turned on.
 - **Automatic sending can break.** The Send button is found by `type="submit"` and its icon class. If it is not found, does not become clickable within 10 seconds, or the `chatgpt.com` permission is off, the message stays unsent in the composer.
 
@@ -173,7 +173,6 @@ These flows need a browser and a ChatGPT session, so they are not tested automat
 | "Could not read the page content" | Reload the page and try again. |
 | "The transcript panel did not open or load" | Reload the video. If it persists, YouTube's interface has changed and `SELECTORS` needs updating. |
 | "corrupt or unverified" when installing the `.xpi` | The file is unsigned. Firefox Release installs only signed add-ons permanently; see [Signing](#signing-unlisted). |
-| Copying fails in the long-content window | The window shows the text selected in a box; copy it with Cmd/Ctrl+C. |
 
 ## License
 

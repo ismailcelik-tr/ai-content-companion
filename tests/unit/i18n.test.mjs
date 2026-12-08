@@ -40,7 +40,7 @@ test("every locale has the same message keys", () => {
 
 test("every message key the extension uses exists in every locale", () => {
   const used = referencedKeys();
-  assert.ok(used.size > 10, "key patterns matched nothing");
+  assert.ok(used.size > 0, "key patterns matched nothing");
   for (const lang of LOCALES) {
     const messages = locale(lang);
     const missing = [...used].filter((key) => !messages[key]?.message);

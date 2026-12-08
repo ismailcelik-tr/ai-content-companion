@@ -1,8 +1,9 @@
 const NONCE_LENGTH = 12;
+const DEFAULT_LANGUAGE = "English";
 
-const ARTICLE_INSTRUCTIONS = `You are an expert research assistant.
+const articleInstructions = (language) => `You are an expert research assistant.
 
-Analyze the following article and produce a comprehensive Turkish summary.
+Analyze the following article and produce a comprehensive ${language} summary.
 
 Please include:
 
@@ -20,9 +21,9 @@ Use only the supplied source content.
 Preserve technical terminology where appropriate.
 If information is incomplete, explicitly say so.`;
 
-const VIDEO_INSTRUCTIONS = `You are an expert video analysis and summarization assistant.
+const videoInstructions = (language) => `You are an expert video analysis and summarization assistant.
 
-Analyze the supplied video transcript and write a detailed Turkish summary.
+Analyze the supplied video transcript and write a detailed ${language} summary.
 
 Include:
 
@@ -37,12 +38,22 @@ Include:
 
 Do not invent information that is not supported by the transcript.`;
 
+// "tr" -> "Turkish": the prompt is English, so the language is named in English.
+export function summaryLanguage(uiLanguage) {
+  try {
+    const { language } = new Intl.Locale(uiLanguage);
+    return new Intl.DisplayNames(["en"], { type: "language" }).of(language);
+  } catch {
+    return DEFAULT_LANGUAGE;
+  }
+}
+
 export function newNonce() {
   return crypto.randomUUID().replaceAll("-", "").slice(0, NONCE_LENGTH);
 }
 
-export function buildArticlePrompt(article, nonce) {
-  return assemble(ARTICLE_INSTRUCTIONS, nonce, [
+export function buildArticlePrompt(article, nonce, language) {
+  return assemble(articleInstructions(language), nonce, [
     ["SOURCE TITLE", article.title],
     ["SOURCE URL", article.url],
     ["AUTHOR", article.author],
@@ -52,8 +63,8 @@ export function buildArticlePrompt(article, nonce) {
   ]);
 }
 
-export function buildVideoPrompt(video, nonce) {
-  return assemble(VIDEO_INSTRUCTIONS, nonce, [
+export function buildVideoPrompt(video, nonce, language) {
+  return assemble(videoInstructions(language), nonce, [
     ["SOURCE VIDEO", video.title],
     ["VIDEO URL", video.url],
     ["VIDEO DESCRIPTION", video.description],

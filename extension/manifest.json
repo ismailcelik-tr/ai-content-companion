@@ -2,13 +2,14 @@
   "manifest_version": 3,
   "name": "AI Content Companion",
   "version": "0.1.0",
-  "description": "Sayfadaki makaleyi ya da YouTube transcript'ini ChatGPT'de özetlenmeye hazırlar.",
+  "description": "__MSG_extensionDescription__",
+  "default_locale": "en",
   "icons": {
     "48": "icons/icon.svg",
     "96": "icons/icon.svg"
   },
   "action": {
-    "default_title": "ChatGPT ile özetle",
+    "default_title": "__MSG_summarizeWithChatGpt__",
     "default_icon": "icons/icon.svg"
   },
   "background": {

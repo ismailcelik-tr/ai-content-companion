@@ -1,0 +1,110 @@
+{
+  "extensionDescription": {
+    "message": "Prepares the page's article or a YouTube transcript for summarizing in ChatGPT."
+  },
+  "summarizeWithChatGpt": {
+    "message": "Summarize with ChatGPT"
+  },
+  "error_UNSUPPORTED_PAGE": {
+    "message": "This page is not supported. Firefox internal pages and Mozilla sites cannot be summarized."
+  },
+  "error_PDF": {
+    "message": "PDF files are not supported. Download the PDF and upload it to ChatGPT directly."
+  },
+  "error_INSUFFICIENT_CONTENT": {
+    "message": "Not enough readable content to summarize on this page."
+  },
+  "error_NO_TRANSCRIPT": {
+    "message": "This video has no transcript, or it cannot be reached. The video was not summarized."
+  },
+  "error_TRANSCRIPT_TIMEOUT": {
+    "message": "The transcript panel did not open or load. YouTube's interface may have changed; reload the page and try again."
+  },
+  "error_TRANSCRIPT_EMPTY": {
+    "message": "The transcript was empty. The video was not summarized."
+  },
+  "error_SHORTS_PERMISSION": {
+    "message": "Shorts need the YouTube permission. Turn on www.youtube.com in about:addons → AI Content Companion → Permissions."
+  },
+  "error_INJECTION_FAILED": {
+    "message": "Could not read the page content. PDFs are not supported; otherwise reload the page and try again."
+  },
+  "error_UNKNOWN": {
+    "message": "An unexpected error occurred."
+  },
+  "longContentTitle": {
+    "message": "Long content — AI Content Companion"
+  },
+  "longContentHeading": {
+    "message": "The content does not fit in a ChatGPT link"
+  },
+  "longContentOpenAndPaste": {
+    "message": "Open ChatGPT and paste"
+  },
+  "longContentSplit": {
+    "message": "Split into parts"
+  },
+  "longContentPartsHelp": {
+    "message": "Open ChatGPT first, then copy and paste the parts in order. ChatGPT replies only \"OK\" until the last part."
+  },
+  "longContentOpenChatGpt": {
+    "message": "Open ChatGPT"
+  },
+  "longContentPasteHint": {
+    "message": "Copied. Paste it in ChatGPT with Cmd/Ctrl+V."
+  },
+  "longContentCopiedHint": {
+    "message": "Copied text:"
+  },
+  "longContentManualHint": {
+    "message": "Could not write to the clipboard. The text below is selected; copy it with Cmd/Ctrl+C."
+  },
+  "longContentFilling": {
+    "message": "Opening ChatGPT and pasting the text…"
+  },
+  "longContentFilled": {
+    "message": "Pasted into ChatGPT. Review it and send."
+  },
+  "longContentNoPermission": {
+    "message": "Automatic pasting needs the chatgpt.com permission: about:addons → AI Content Companion → Permissions. For now, paste in ChatGPT with Cmd/Ctrl+V."
+  },
+  "longContentFillFailed": {
+    "message": "Could not paste automatically. Paste in ChatGPT with Cmd/Ctrl+V."
+  },
+  "longContentNothingPending": {
+    "message": "No content to transfer. Click the toolbar icon or the context menu item again."
+  },
+  "longContentChars": {
+    "message": "$COUNT$ characters.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "longContentCharsWithParts": {
+    "message": "$COUNT$ characters, $PARTS$ parts if split.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "parts": {
+        "content": "$2"
+      }
+    }
+  },
+  "longContentRecommendSplit": {
+    "message": "This size may be rejected as a single message or turned into a file attachment. Splitting is recommended."
+  },
+  "longContentPartButton": {
+    "message": "Copy part $INDEX$/$TOTAL$",
+    "placeholders": {
+      "index": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  }
+}

@@ -1,10 +1,17 @@
 import { PENDING_KEY } from "../background/pending.js";
 import { splitPrompt } from "../chatgpt/chunker.js";
-import { CHATGPT_URL, SPLIT_RECOMMEND_CHARS } from "../chatgpt/transfer.js";
+import { SPLIT_RECOMMEND_CHARS } from "../chatgpt/transfer.js";
+import { fillChatGpt, FillOutcome, openChatGpt } from "../chatgpt/fill.js";
 
 const PASTE_HINT = "Kopyalandı. ChatGPT'de Cmd/Ctrl+V ile yapıştır.";
 const COPIED_HINT = "Kopyalanan metin:";
 const MANUAL_HINT = "Panoya yazılamadı. Metin aşağıda seçili; Cmd/Ctrl+C ile kopyala.";
+const FILLING = "ChatGPT açılıyor, metin yapıştırılıyor…";
+const FILL_STATUS = Object.freeze({
+  [FillOutcome.FILLED]: "ChatGPT'ye yapıştırıldı. Kontrol edip gönder.",
+  [FillOutcome.NO_PERMISSION]: "Otomatik yapıştırma için chatgpt.com izni gerekli: about:addons → AI Content Companion → İzinler. Şimdilik ChatGPT'de Cmd/Ctrl+V ile yapıştır.",
+  [FillOutcome.FAILED]: "Otomatik yapıştırılamadı. ChatGPT'de Cmd/Ctrl+V ile yapıştır.",
+});
 const NUMBER_FORMAT = new Intl.NumberFormat("tr-TR");
 
 const $ = (id) => document.getElementById(id);
@@ -32,9 +39,16 @@ function render({ prompt, title, windowId }) {
     $("recommend").textContent = "Bu boyut tek mesajda reddedilebilir ya da dosya ekine dönüşebilir. Parçalara bölmen önerilir.";
   }
 
+  // The clipboard copy stays as a fallback for a failed fill.
   $("single").addEventListener("click", async () => {
-    if (await copy(prompt)) {
-      await openChatGpt(windowId);
+    const copied = await copy(prompt);
+    $("status").textContent = FILLING;
+    const tab = await openChatGpt(windowId);
+    const outcome = await fillChatGpt(tab.id, prompt);
+    $("status").textContent = copied || outcome === FillOutcome.FILLED ? FILL_STATUS[outcome] : "";
+    if (outcome !== FillOutcome.FILLED) {
+      const popup = await browser.windows.getCurrent();
+      await browser.windows.update(popup.id, { focused: true });
     }
   });
 
@@ -84,16 +98,4 @@ function showText(text, hint) {
   area.value = text;
   area.scrollTop = 0;
   return area;
-}
-
-// Open ChatGPT in the window the user started from, never in this popup.
-// Observed: getLastFocused({ windowTypes: ["normal"] }) returned this popup.
-async function openChatGpt(windowId) {
-  try {
-    await browser.tabs.create({ url: CHATGPT_URL, windowId });
-    await browser.windows.update(windowId, { focused: true });
-  } catch (error) {
-    console.warn("Source window unavailable", error);
-    await browser.windows.create({ url: CHATGPT_URL });
-  }
 }

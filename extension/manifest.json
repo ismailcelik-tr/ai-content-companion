@@ -26,7 +26,8 @@
     "storage"
   ],
   "host_permissions": [
-    "*://www.youtube.com/*"
+    "*://www.youtube.com/*",
+    "https://chatgpt.com/*"
   ],
   "browser_specific_settings": {
     "gecko": {

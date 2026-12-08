@@ -4,7 +4,7 @@ Aktif sekmedeki makaleyi ya da YouTube videosunun transcript'ini çıkarıp Chat
 
 - **Toolbar ikonu** ya da sayfada **sağ tık → "ChatGPT ile özetle"**: ikisi de aynı işi yapar.
 - Kısa içerik `https://chatgpt.com/?q=…` adresiyle açılır.
-- ChatGPT bağlantısına sığmayan içerikte küçük bir pencere açılır: tek parça kopyala ya da parçalara böl.
+- ChatGPT bağlantısına sığmayan içerikte küçük bir pencere açılır: ChatGPT'yi açıp metni yazı kutusuna yapıştır ya da parçalara böl. Eklenti mesajı hiçbir zaman göndermez.
 
 Tasarım kararları: [`docs/superpowers/specs/2026-12-07-ai-content-companion-design.md`](docs/superpowers/specs/2026-12-07-ai-content-companion-design.md).
 
@@ -130,7 +130,7 @@ Bu akışlar tarayıcı ve ChatGPT oturumu gerektirdiği için otomatik test edi
 |---|---|---|
 | 1 | Kısa haber sayfası, toolbar ikonu | ChatGPT yeni sekmede, prompt ile açılır. |
 | 2 | Aynı sayfa, sağ tık → ChatGPT ile özetle | 1 ile aynı prompt. |
-| 3 | Uzun teknik makale | Uzun içerik penceresi açılır; tek parça ve parçalı kopyalama çalışır; yapıştırılan metin `<<<END_SOURCE …>>>` ile biter. |
+| 3 | Uzun teknik makale | Uzun içerik penceresi açılır. "ChatGPT'yi aç ve yapıştır": ChatGPT ana pencerede açılır, metin yazı kutusunda (ya da ek olarak) durur, gönderilmez. Parçalı kopyalama çalışır. Metin `<<<END_SOURCE …>>>` ile biter. |
 | 4 | Reklam ve menüsü yoğun sayfa | Prompt'ta menü, reklam, çerez metni yok. |
 | 5 | JavaScript ile yüklenen sayfa (içerik yüklendikten sonra tıkla) | İçerik gelir. |
 | 6 | Elle eklenmiş altyazılı YouTube videosu | Transcript zaman damgalarıyla gelir. |
@@ -153,6 +153,7 @@ Bu akışlar tarayıcı ve ChatGPT oturumu gerektirdiği için otomatik test edi
 - ChatGPT oturumunun kapalı olması ya da ChatGPT'nin erişilemez olması algılanmaz; ChatGPT sekmesinde görürsün.
 - Seçili metin ya da link hedefi özetlenmez; her zaman sayfanın tamamı işlenir.
 - Çok uzun içerik ChatGPT'nin mesaj sınırını aşabilir; pencere bu durumda parçalara bölmeyi önerir.
+- **ChatGPT yazı kutusu doldurma kırılabilir.** Uzun içerikte eklenti ChatGPT'nin yazı kutusunu doldurur; ChatGPT arayüzü değişirse bu çalışmaz. Metin her durumda panoya da kopyalanır; Cmd/Ctrl+V ile yapıştırabilirsin. Seçiciler `extension/content/chatgpt-fill.js` içindedir.
 
 ## Sorun giderme
 
@@ -161,6 +162,7 @@ Bu akışlar tarayıcı ve ChatGPT oturumu gerektirdiği için otomatik test edi
 | Bildirim görünmüyor (macOS) | Sistem Ayarları → Bildirimler → Firefox → bildirimlere izin ver. |
 | Bildirim görünmüyor (Windows) | Ayarlar → Sistem → Bildirimler → Firefox'u aç. |
 | Gizli pencerede ikon çalışmıyor | `about:addons` → AI Content Companion → **Gizli pencerelerde çalıştır** → İzin ver. |
+| "Otomatik yapıştırma için chatgpt.com izni gerekli" | `about:addons` → AI Content Companion → **İzinler** → `chatgpt.com` iznini aç. |
 | Shorts'ta "YouTube izni gerekiyor" | `about:addons` → AI Content Companion → **İzinler** → `www.youtube.com` iznini aç. |
 | "Sayfanın içeriğine erişilemedi" | Sayfayı yenile, tekrar dene. Eklenti yeni yüklendiyse eski sekmeler yenilenmeden çalışmayabilir. |
 | "Transcript paneli açılamadı" | Videoyu yenile. Devam ederse YouTube arayüzü değişmiştir; `SELECTORS` güncellenmeli. |

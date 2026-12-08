@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { planTransfer, prefillUrl, CHATGPT_URL } from "../../extension/chatgpt/transfer.js";
+import { planTransfer, prefillUrl, CHATGPT_URL, TransferMode } from "../../extension/chatgpt/transfer.js";
 
 test("short prompts go through the prefill URL", () => {
   assert.equal(CHATGPT_URL, "https://chatgpt.com/");
@@ -15,4 +15,10 @@ test("a URL exactly at the limit still uses the prefill", () => {
   const exact = "a".repeat(100 - prefillUrl("").length);
   assert.equal(planTransfer(exact, 100).mode, "url");
   assert.equal(planTransfer(exact + "a", 100).mode, "window");
+});
+
+test("a prompt whose URL is 31000 characters still opens directly", () => {
+  const prompt = "a".repeat(31000 - prefillUrl("").length);
+  assert.equal(prefillUrl(prompt).length, 31000);
+  assert.equal(planTransfer(prompt).mode, TransferMode.URL);
 });

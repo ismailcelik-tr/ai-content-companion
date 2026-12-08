@@ -28,3 +28,9 @@ test("manifest runs nothing before a user action", () => {
   assert.equal(m.action.default_popup, undefined);
   assert.deepEqual(m.background, { scripts: ["background/background.js"], type: "module" });
 });
+
+test("manifest text comes from the locales, English by default", () => {
+  assert.equal(m.default_locale, "en");
+  assert.equal(m.description, "__MSG_extensionDescription__");
+  assert.equal(m.action.default_title, "__MSG_summarizeWithChatGpt__");
+});

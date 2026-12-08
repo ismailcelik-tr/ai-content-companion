@@ -3,46 +3,48 @@ import { splitPrompt } from "../chatgpt/chunker.js";
 import { SPLIT_RECOMMEND_CHARS } from "../chatgpt/transfer.js";
 import { fillChatGpt, FillOutcome, openChatGpt } from "../chatgpt/fill.js";
 
-const PASTE_HINT = "Kopyalandı. ChatGPT'de Cmd/Ctrl+V ile yapıştır.";
-const COPIED_HINT = "Kopyalanan metin:";
-const MANUAL_HINT = "Panoya yazılamadı. Metin aşağıda seçili; Cmd/Ctrl+C ile kopyala.";
-const FILLING = "ChatGPT açılıyor, metin yapıştırılıyor…";
+const t = (key, subs) => browser.i18n.getMessage(key, subs);
 const FILL_STATUS = Object.freeze({
-  [FillOutcome.FILLED]: "ChatGPT'ye yapıştırıldı. Kontrol edip gönder.",
-  [FillOutcome.NO_PERMISSION]: "Otomatik yapıştırma için chatgpt.com izni gerekli: about:addons → AI Content Companion → İzinler. Şimdilik ChatGPT'de Cmd/Ctrl+V ile yapıştır.",
-  [FillOutcome.FAILED]: "Otomatik yapıştırılamadı. ChatGPT'de Cmd/Ctrl+V ile yapıştır.",
+  [FillOutcome.FILLED]: t("longContentFilled"),
+  [FillOutcome.NO_PERMISSION]: t("longContentNoPermission"),
+  [FillOutcome.FAILED]: t("longContentFillFailed"),
 });
-const NUMBER_FORMAT = new Intl.NumberFormat("tr-TR");
+const NUMBER_FORMAT = new Intl.NumberFormat(browser.i18n.getUILanguage());
 
 const $ = (id) => document.getElementById(id);
+
+document.documentElement.lang = browser.i18n.getUILanguage();
+document.querySelectorAll("[data-i18n]").forEach((el) => {
+  el.textContent = t(el.dataset.i18n);
+});
 
 const { [PENDING_KEY]: pending } = await browser.storage.session.get(PENDING_KEY);
 if (pending?.prompt) {
   render(pending);
 } else {
-  $("stats").textContent = "Aktarılacak içerik bulunamadı. Toolbar ikonuna ya da sağ tık menüsüne tekrar tıkla.";
+  $("stats").textContent = t("longContentNothingPending");
   $("single").disabled = true;
   $("split").disabled = true;
 }
 
 function render({ prompt, title, windowId }) {
   const parts = splitPrompt(prompt);
-  const chars = `${NUMBER_FORMAT.format(prompt.length)} karakter.`;
+  const count = NUMBER_FORMAT.format(prompt.length);
   $("source").textContent = title ?? "";
-  $("stats").textContent = parts.length > 1 ? `${chars} Parçalara bölünürse ${parts.length} parça.` : chars;
+  $("stats").textContent = parts.length > 1 ? t("longContentCharsWithParts", [count, String(parts.length)]) : t("longContentChars", count);
   $("split").hidden = parts.length === 1;
 
   const recommendSplit = prompt.length > SPLIT_RECOMMEND_CHARS;
   $(recommendSplit ? "split" : "single").classList.add("primary");
   if (recommendSplit) {
     $("recommend").hidden = false;
-    $("recommend").textContent = "Bu boyut tek mesajda reddedilebilir ya da dosya ekine dönüşebilir. Parçalara bölmen önerilir.";
+    $("recommend").textContent = t("longContentRecommendSplit");
   }
 
   // The clipboard copy stays as a fallback for a failed fill.
   $("single").addEventListener("click", async () => {
     const copied = await copy(prompt);
-    $("status").textContent = FILLING;
+    $("status").textContent = t("longContentFilling");
     const tab = await openChatGpt(windowId);
     const outcome = await fillChatGpt(tab.id, prompt);
     $("status").textContent = copied || outcome === FillOutcome.FILLED ? FILL_STATUS[outcome] : "";
@@ -67,7 +69,7 @@ function showParts(parts) {
   parts.forEach((part, i) => {
     const button = document.createElement("button");
     button.type = "button";
-    button.textContent = `Parça ${i + 1}/${parts.length}: kopyala`;
+    button.textContent = t("longContentPartButton", [String(i + 1), String(parts.length)]);
     button.addEventListener("click", async () => {
       if (await copy(part)) {
         button.classList.add("copied");
@@ -83,13 +85,13 @@ function showParts(parts) {
 async function copy(text) {
   try {
     await navigator.clipboard.writeText(text);
-    $("status").textContent = PASTE_HINT;
-    showText(text, COPIED_HINT);
+    $("status").textContent = t("longContentPasteHint");
+    showText(text, t("longContentCopiedHint"));
     return true;
   } catch (error) {
     console.error("Clipboard write failed", error);
     $("status").textContent = "";
-    showText(text, MANUAL_HINT).select();
+    showText(text, t("longContentManualHint")).select();
     return false;
   }
 }

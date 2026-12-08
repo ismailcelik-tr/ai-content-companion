@@ -1,0 +1,110 @@
+{
+  "extensionDescription": {
+    "message": "Sayfadaki makaleyi ya da YouTube transcript'ini ChatGPT'de özetlenmeye hazırlar."
+  },
+  "summarizeWithChatGpt": {
+    "message": "ChatGPT ile özetle"
+  },
+  "error_UNSUPPORTED_PAGE": {
+    "message": "Bu sayfa desteklenmiyor. Firefox iç sayfaları ve Mozilla siteleri özetlenemez."
+  },
+  "error_PDF": {
+    "message": "PDF dosyaları desteklenmiyor. PDF'i indirip ChatGPT'ye doğrudan yükleyebilirsin."
+  },
+  "error_INSUFFICIENT_CONTENT": {
+    "message": "Sayfada özetlenecek kadar okunabilir içerik bulunamadı."
+  },
+  "error_NO_TRANSCRIPT": {
+    "message": "Bu videonun transcript'i yok ya da erişilemiyor. Video özetlenmedi."
+  },
+  "error_TRANSCRIPT_TIMEOUT": {
+    "message": "Transcript paneli açılamadı ya da yüklenmedi. YouTube arayüzü değişmiş olabilir; sayfayı yenileyip tekrar dene."
+  },
+  "error_TRANSCRIPT_EMPTY": {
+    "message": "Transcript boş geldi. Video özetlenmedi."
+  },
+  "error_SHORTS_PERMISSION": {
+    "message": "Shorts için YouTube izni gerekiyor. about:addons → AI Content Companion → İzinler bölümünden www.youtube.com iznini aç."
+  },
+  "error_INJECTION_FAILED": {
+    "message": "Sayfanın içeriğine erişilemedi. Sayfa bir PDF ise desteklenmiyor; değilse sayfayı yenileyip tekrar dene."
+  },
+  "error_UNKNOWN": {
+    "message": "Beklenmeyen bir hata oluştu."
+  },
+  "longContentTitle": {
+    "message": "Uzun içerik — AI Content Companion"
+  },
+  "longContentHeading": {
+    "message": "İçerik ChatGPT bağlantısına sığmıyor"
+  },
+  "longContentOpenAndPaste": {
+    "message": "ChatGPT'yi aç ve yapıştır"
+  },
+  "longContentSplit": {
+    "message": "Parçalara böl"
+  },
+  "longContentPartsHelp": {
+    "message": "Önce ChatGPT'yi aç, sonra parçaları sırayla kopyalayıp yapıştır. ChatGPT son parçaya kadar yalnız \"OK\" yazacak."
+  },
+  "longContentOpenChatGpt": {
+    "message": "ChatGPT'yi aç"
+  },
+  "longContentPasteHint": {
+    "message": "Kopyalandı. ChatGPT'de Cmd/Ctrl+V ile yapıştır."
+  },
+  "longContentCopiedHint": {
+    "message": "Kopyalanan metin:"
+  },
+  "longContentManualHint": {
+    "message": "Panoya yazılamadı. Metin aşağıda seçili; Cmd/Ctrl+C ile kopyala."
+  },
+  "longContentFilling": {
+    "message": "ChatGPT açılıyor, metin yapıştırılıyor…"
+  },
+  "longContentFilled": {
+    "message": "ChatGPT'ye yapıştırıldı. Kontrol edip gönder."
+  },
+  "longContentNoPermission": {
+    "message": "Otomatik yapıştırma için chatgpt.com izni gerekli: about:addons → AI Content Companion → İzinler. Şimdilik ChatGPT'de Cmd/Ctrl+V ile yapıştır."
+  },
+  "longContentFillFailed": {
+    "message": "Otomatik yapıştırılamadı. ChatGPT'de Cmd/Ctrl+V ile yapıştır."
+  },
+  "longContentNothingPending": {
+    "message": "Aktarılacak içerik bulunamadı. Toolbar ikonuna ya da sağ tık menüsüne tekrar tıkla."
+  },
+  "longContentChars": {
+    "message": "$COUNT$ karakter.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "longContentCharsWithParts": {
+    "message": "$COUNT$ karakter. Parçalara bölünürse $PARTS$ parça.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "parts": {
+        "content": "$2"
+      }
+    }
+  },
+  "longContentRecommendSplit": {
+    "message": "Bu boyut tek mesajda reddedilebilir ya da dosya ekine dönüşebilir. Parçalara bölmen önerilir."
+  },
+  "longContentPartButton": {
+    "message": "Parça $INDEX$/$TOTAL$: kopyala",
+    "placeholders": {
+      "index": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  }
+}

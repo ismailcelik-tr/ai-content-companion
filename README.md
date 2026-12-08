@@ -31,7 +31,7 @@ Design decisions: [`docs/superpowers/specs/2026-12-07-ai-content-companion-desig
 | `npm test` | Runs the unit tests. |
 | `npm run lint` | Validates the manifest and code with `web-ext lint`. |
 | `npm run dev` | Opens the extension in a temporary Firefox profile and reloads it on file changes. |
-| `npm run build` | Builds the unsigned package `dist/ai_content_companion-<version>.zip`; this is also the file uploaded to AMO. |
+| `npm run build` | Builds the unsigned package `dist/tldr_me-<version>.zip`; this is also the file uploaded to AMO. |
 | `npm run sign` | Signs the package on AMO's unlisted channel and downloads the signed `.xpi` into `release/`. |
 | `npm run vendor` | Copies Readability unmodified from `node_modules` into `extension/vendor/` (after an upgrade). |
 
@@ -92,7 +92,7 @@ Unlisted signing has Mozilla sign the add-on without listing it publicly on AMO.
 
 ### 2a. Signing in the web interface
 
-1. `npm run build` → `dist/ai_content_companion-<version>.zip`.
+1. `npm run build` → `dist/tldr_me-<version>.zip`.
 2. Developer Hub → **Submit a New Add-on** (first version), or **Upload New Version** on the add-on's page.
 3. For distribution choose **On your own** (self-distribution / unlisted). Do not choose **On this site**; that lists the add-on publicly.
 4. Upload the `.zip`. If asked for source code, answer "No": the package consists of unminified, unbundled files.

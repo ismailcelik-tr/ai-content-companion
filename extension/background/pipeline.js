@@ -4,7 +4,7 @@ import { notify } from "./notify.js";
 import { extractArticleFromTab, extractVideoFromTab } from "./extract.js";
 import { hasYouTubeAccess, openShortsAsWatch } from "./youtube.js";
 import { deliver } from "./deliver.js";
-import { buildArticlePrompt, buildVideoPrompt, newNonce } from "../chatgpt/prompt-builder.js";
+import { buildArticlePrompt, buildVideoPrompt, newNonce, summaryLanguage } from "../chatgpt/prompt-builder.js";
 
 const KIND_ERRORS = Object.freeze({
   [PageKind.PDF]: ErrorCode.PDF,
@@ -74,7 +74,7 @@ async function summarizeArticle(tab) {
   }
 
   const { article } = extracted;
-  return deliver(buildArticlePrompt(article, newNonce()), { title: article.title, windowId: tab.windowId });
+  return deliver(buildArticlePrompt(article, newNonce(), uiSummaryLanguage()), { title: article.title, windowId: tab.windowId });
 }
 
 async function summarizeVideo(tab) {
@@ -84,5 +84,9 @@ async function summarizeVideo(tab) {
   }
 
   const { video } = extracted;
-  return deliver(buildVideoPrompt(video, newNonce()), { title: video.title, windowId: tab.windowId });
+  return deliver(buildVideoPrompt(video, newNonce(), uiSummaryLanguage()), { title: video.title, windowId: tab.windowId });
+}
+
+function uiSummaryLanguage() {
+  return summaryLanguage(browser.i18n.getUILanguage());
 }

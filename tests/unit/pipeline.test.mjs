@@ -25,6 +25,7 @@ function fakeBrowser(text = "Body") {
     notifications: { create: async (props) => calls.notifications.push(props) },
     action: { setBadgeText: async (props) => calls.badges.push(props) },
     runtime: { getURL: (path) => `moz-extension://test/${path}` },
+    i18n: { getUILanguage: () => "de" },
     storage: { session: { get: async () => ({}), set: async (items) => calls.stored.push(items) } },
     windows: { create: async (props) => calls.windowsCreated.push(props) },
   };
@@ -60,4 +61,11 @@ test("the long-content payload remembers the source window", async () => {
   await runPipeline({ id: 10, windowId: 3, url: "https://news.example/a" });
   assert.equal(calls.windowsCreated.length, 1);
   assert.equal(calls.stored[0].pendingPrompt.windowId, 3);
+});
+
+test("the prompt asks for a summary in the browser language", async () => {
+  const calls = fakeBrowser();
+  await runPipeline({ id: 11, windowId: 1, url: "https://news.example/a" });
+  const prompt = decodeURIComponent(new URL(calls.tabsCreated[0].url).searchParams.get("q"));
+  assert.match(prompt, /comprehensive German summary/);
 });

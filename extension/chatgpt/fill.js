@@ -24,25 +24,67 @@ export async function openChatGpt(windowId) {
   }
 }
 
+function hasPermission() {
+  return browser.permissions.contains({ origins: [CHATGPT_ORIGIN] });
+}
+
+async function inject(tabId) {
+  await waitForLoad(tabId);
+  await browser.scripting.executeScript({ target: { tabId }, files: [FILL_SCRIPT] });
+}
+
+async function clickThinking(tabId) {
+  try {
+    const [injection] = await browser.scripting.executeScript({
+      target: { tabId },
+      func: () => globalThis.ACC.enableThinking(document),
+    });
+    return injection?.result?.ok === true;
+  } catch (error) {
+    console.warn("ChatGPT thinking toggle failed", error);
+    return false;
+  }
+}
+
 export async function fillChatGpt(tabId, text) {
-  if (!(await browser.permissions.contains({ origins: [CHATGPT_ORIGIN] }))) {
+  if (!(await hasPermission())) {
     return FillOutcome.NO_PERMISSION;
   }
 
   try {
-    await waitForLoad(tabId);
-    const target = { tabId };
-    await browser.scripting.executeScript({ target, files: [FILL_SCRIPT] });
+    await inject(tabId);
     const [injection] = await browser.scripting.executeScript({
-      target,
+      target: { tabId },
       func: (value) => globalThis.ACC.fillComposer(document, value),
       args: [text],
     });
-    return injection?.result?.ok ? FillOutcome.FILLED : FillOutcome.FAILED;
+    if (!injection?.result?.ok) {
+      return FillOutcome.FAILED;
+    }
   } catch (error) {
     console.error("ChatGPT fill failed", error);
     return FillOutcome.FAILED;
   }
+
+  await clickThinking(tabId);
+  return FillOutcome.FILLED;
+}
+
+// Optional and never rejects: callers do not await it. Without the
+// chatgpt.com permission ChatGPT opens as before.
+export async function enableThinking(tabId) {
+  try {
+    if (!(await hasPermission())) {
+      return false;
+    }
+
+    await inject(tabId);
+  } catch (error) {
+    console.warn("ChatGPT thinking toggle failed", error);
+    return false;
+  }
+
+  return clickThinking(tabId);
 }
 
 function waitForLoad(tabId) {

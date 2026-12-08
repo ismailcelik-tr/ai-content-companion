@@ -104,3 +104,57 @@ test("an editor that takes neither paste nor insertText reports the failure", as
   const r = await w.ACC.fillComposer(w.document, TEXT, FAST);
   assert.deepEqual({ ...r }, { ok: false, code: "FILL_FAILED" });
 });
+
+const BRAIN = '<svg><use href="/cdn/assets/icons.svg#codex-icon-brain-regular-20"></use></svg>';
+
+function thinkingButton(pressed, extra = "") {
+  return `<button type="button" aria-pressed="${pressed}" ${extra}>${BRAIN}<span>Düşünme</span></button>`;
+}
+
+function countClicks(w) {
+  let clicks = 0;
+  w.document.querySelector("button").addEventListener("click", () => clicks++);
+  return () => clicks;
+}
+
+test("thinking that is off gets one click", async () => {
+  const w = load(thinkingButton(false));
+  const clicks = countClicks(w);
+  const r = await w.ACC.enableThinking(w.document, FAST);
+  assert.equal(r.ok, true);
+  assert.equal(clicks(), 1);
+});
+
+test("thinking that is already on is left alone", async () => {
+  const w = load(thinkingButton(true));
+  const clicks = countClicks(w);
+  const r = await w.ACC.enableThinking(w.document, FAST);
+  assert.equal(r.ok, true);
+  assert.equal(clicks(), 0);
+});
+
+test("a disabled thinking button is not clicked", async () => {
+  const w = load(thinkingButton(false, 'aria-disabled="true"'));
+  const clicks = countClicks(w);
+  const r = await w.ACC.enableThinking(w.document, FAST);
+  assert.deepEqual({ ...r }, { ok: false, code: "THINKING_UNAVAILABLE" });
+  assert.equal(clicks(), 0);
+});
+
+test("a thinking button rendered after load is still clicked", async () => {
+  const w = load("");
+  let clicks = 0;
+  w.setTimeout(() => {
+    w.document.body.innerHTML = thinkingButton(false);
+    w.document.querySelector("button").addEventListener("click", () => clicks++);
+  }, 10);
+  const r = await w.ACC.enableThinking(w.document, FAST);
+  assert.equal(r.ok, true);
+  assert.equal(clicks, 1);
+});
+
+test("a page without a thinking button reports it", async () => {
+  const w = load('<div id="prompt-textarea" contenteditable="true"></div>');
+  const r = await w.ACC.enableThinking(w.document, FAST);
+  assert.deepEqual({ ...r }, { ok: false, code: "THINKING_NOT_FOUND" });
+});

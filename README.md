@@ -142,6 +142,7 @@ Bu akışlar tarayıcı ve ChatGPT oturumu gerektirdiği için otomatik test edi
 | 12 | Adresi `.pdf` ile bitmeyen bir PDF (ör. `arxiv.org/pdf/…`) | "erişilemedi… PDF ise desteklenmiyor" bildirimi. |
 | 13 | Transcript paneli açıkken YouTube içinde başka videoya geç, ikona tıkla | Yeni videonun transcript'i gelir, eskisi değil. |
 | 14 | İkona art arda iki kez tıkla | Tek ChatGPT sekmesi açılır; işlem sürerken ikonda "…" görünür. |
+| 15 | ChatGPT'de "Düşünme" kapalıyken 1 ve 3'ü tekrarla | ChatGPT açılınca "Düşünme" açık olur; açıksa kapanmaz. |
 
 ## Bilinen sınırlamalar
 
@@ -154,6 +155,7 @@ Bu akışlar tarayıcı ve ChatGPT oturumu gerektirdiği için otomatik test edi
 - Seçili metin ya da link hedefi özetlenmez; her zaman sayfanın tamamı işlenir.
 - Çok uzun içerik ChatGPT'nin mesaj sınırını aşabilir; pencere bu durumda parçalara bölmeyi önerir.
 - **ChatGPT yazı kutusu doldurma kırılabilir.** Uzun içerikte eklenti ChatGPT'nin yazı kutusunu doldurur; ChatGPT arayüzü değişirse bu çalışmaz. Metin her durumda panoya da kopyalanır; Cmd/Ctrl+V ile yapıştırabilirsin. Seçiciler `extension/content/chatgpt-fill.js` içindedir.
+- **"Düşünme" modunu açma kırılabilir.** Buton beyin ikonundan bulunur; ChatGPT ikonu ya da butonu değiştirirse mod kapalı kalır, aktarım etkilenmez. `chatgpt.com` izni kapalıysa mod açılmaz.
 
 ## Sorun giderme
 

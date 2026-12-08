@@ -61,6 +61,11 @@ Firefox eklentisi. Mac ve Windows'ta aynı imzalı XPI kullanılır.
     `insertText`. Send asla tıklanmaz; göndermek kullanıcıda kalır.
     Bedeli `https://chatgpt.com/*` host izni ve ChatGPT arayüzü
     değiştikçe kırılma riski; kırılırsa pano yedeği kalır.
+11. ChatGPT açılınca "Düşünme" modu açılır (kullanıcı kararı, 2026-12-07):
+    beyin ikonlu buton `aria-pressed="false"` ise tıklanır, açıksa ya da
+    devre dışıysa dokunulmaz. Kısa içerikte de `chatgpt.com` izni varsa
+    sayfaya script enjekte edilir; izin yoksa atlanır. Başarısızlık
+    aktarımı engellemez.
 
 ### Prompt
 

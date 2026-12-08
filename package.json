@@ -2,6 +2,11 @@
   "name": "ai-content-companion",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ismailcelik-tr/ai-content-companion.git"
+  },
   "type": "module",
   "description": "Firefox extension that prepares page and YouTube content for summarization in ChatGPT",
   "engines": {

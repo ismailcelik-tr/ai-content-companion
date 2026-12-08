@@ -23,8 +23,7 @@
     "scripting",
     "menus",
     "notifications",
-    "clipboardWrite",
-    "storage"
+    "clipboardWrite"
   ],
   "host_permissions": [
     "*://www.youtube.com/*",

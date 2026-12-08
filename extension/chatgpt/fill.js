@@ -11,8 +11,7 @@ export const FillOutcome = Object.freeze({
   FAILED: "failed",
 });
 
-// Open ChatGPT in the window the user started from, never in the calling popup.
-// Observed: getLastFocused({ windowTypes: ["normal"] }) returned the popup.
+// Open ChatGPT in the window the user started from.
 export async function openChatGpt(windowId) {
   try {
     const tab = await browser.tabs.create({ url: CHATGPT_URL, windowId });

@@ -74,7 +74,7 @@ async function summarizeArticle(tab) {
   }
 
   const { article } = extracted;
-  return deliver(buildArticlePrompt(article, newNonce(), uiSummaryLanguage()), { title: article.title, windowId: tab.windowId });
+  return deliver(buildArticlePrompt(article, newNonce(), uiSummaryLanguage()), { windowId: tab.windowId });
 }
 
 async function summarizeVideo(tab) {
@@ -84,7 +84,7 @@ async function summarizeVideo(tab) {
   }
 
   const { video } = extracted;
-  return deliver(buildVideoPrompt(video, newNonce(), uiSummaryLanguage()), { title: video.title, windowId: tab.windowId });
+  return deliver(buildVideoPrompt(video, newNonce(), uiSummaryLanguage()), { windowId: tab.windowId });
 }
 
 function uiSummaryLanguage() {

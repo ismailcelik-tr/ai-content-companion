@@ -29,82 +29,13 @@
   "error_INJECTION_FAILED": {
     "message": "Could not read the page content. PDFs are not supported; otherwise reload the page and try again."
   },
+  "error_FILL_PERMISSION": {
+    "message": "Automatic pasting needs the chatgpt.com permission: about:addons → AI Content Companion → Permissions. The text is copied; paste it in ChatGPT with Cmd/Ctrl+V."
+  },
+  "error_FILL_FAILED": {
+    "message": "Could not paste automatically. The text is copied; paste it in ChatGPT with Cmd/Ctrl+V."
+  },
   "error_UNKNOWN": {
     "message": "An unexpected error occurred."
-  },
-  "longContentTitle": {
-    "message": "Long content — AI Content Companion"
-  },
-  "longContentHeading": {
-    "message": "The content does not fit in a ChatGPT link"
-  },
-  "longContentOpenAndPaste": {
-    "message": "Open ChatGPT and paste"
-  },
-  "longContentSplit": {
-    "message": "Split into parts"
-  },
-  "longContentPartsHelp": {
-    "message": "Open ChatGPT first, then copy and paste the parts in order. ChatGPT replies only \"OK\" until the last part."
-  },
-  "longContentOpenChatGpt": {
-    "message": "Open ChatGPT"
-  },
-  "longContentPasteHint": {
-    "message": "Copied. Paste it in ChatGPT with Cmd/Ctrl+V."
-  },
-  "longContentCopiedHint": {
-    "message": "Copied text:"
-  },
-  "longContentManualHint": {
-    "message": "Could not write to the clipboard. The text below is selected; copy it with Cmd/Ctrl+C."
-  },
-  "longContentFilling": {
-    "message": "Opening ChatGPT and pasting the text…"
-  },
-  "longContentFilled": {
-    "message": "Pasted into ChatGPT."
-  },
-  "longContentNoPermission": {
-    "message": "Automatic pasting needs the chatgpt.com permission: about:addons → AI Content Companion → Permissions. For now, paste in ChatGPT with Cmd/Ctrl+V."
-  },
-  "longContentFillFailed": {
-    "message": "Could not paste automatically. Paste in ChatGPT with Cmd/Ctrl+V."
-  },
-  "longContentNothingPending": {
-    "message": "No content to transfer. Click the toolbar icon or the context menu item again."
-  },
-  "longContentChars": {
-    "message": "$COUNT$ characters.",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
-  "longContentCharsWithParts": {
-    "message": "$COUNT$ characters, $PARTS$ parts if split.",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      },
-      "parts": {
-        "content": "$2"
-      }
-    }
-  },
-  "longContentRecommendSplit": {
-    "message": "This size may be rejected as a single message or turned into a file attachment. Splitting is recommended."
-  },
-  "longContentPartButton": {
-    "message": "Copy part $INDEX$/$TOTAL$",
-    "placeholders": {
-      "index": {
-        "content": "$1"
-      },
-      "total": {
-        "content": "$2"
-      }
-    }
   }
 }

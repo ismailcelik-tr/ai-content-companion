@@ -31,7 +31,7 @@ function render({ prompt, title, windowId }) {
   const parts = splitPrompt(prompt);
   const count = NUMBER_FORMAT.format(prompt.length);
   $("source").textContent = title ?? "";
-  $("stats").textContent = parts.length > 1 ? t("longContentCharsWithParts", [count, parts.length]) : t("longContentChars", count);
+  $("stats").textContent = parts.length > 1 ? t("longContentCharsWithParts", [count, String(parts.length)]) : t("longContentChars", count);
   $("split").hidden = parts.length === 1;
 
   const recommendSplit = prompt.length > SPLIT_RECOMMEND_CHARS;
@@ -69,7 +69,7 @@ function showParts(parts) {
   parts.forEach((part, i) => {
     const button = document.createElement("button");
     button.type = "button";
-    button.textContent = t("longContentPartButton", [i + 1, parts.length]);
+    button.textContent = t("longContentPartButton", [String(i + 1), String(parts.length)]);
     button.addEventListener("click", async () => {
       if (await copy(part)) {
         button.classList.add("copied");

@@ -2,8 +2,8 @@
   "extensionDescription": {
     "message": "Prepares the page's article or a YouTube transcript for summarizing in ChatGPT."
   },
-  "summarizeWithChatGpt": {
-    "message": "Summarize with ChatGPT"
+  "tldrMe": {
+    "message": "TLDR Me"
   },
   "error_UNSUPPORTED_PAGE": {
     "message": "This page is not supported. Firefox internal pages and Mozilla sites cannot be summarized."
@@ -24,13 +24,13 @@
     "message": "The transcript was empty. The video was not summarized."
   },
   "error_SHORTS_PERMISSION": {
-    "message": "Shorts need the YouTube permission. Turn on www.youtube.com in about:addons → AI Content Companion → Permissions."
+    "message": "Shorts need the YouTube permission. Turn on www.youtube.com in about:addons → TLDR Me → Permissions."
   },
   "error_INJECTION_FAILED": {
     "message": "Could not read the page content. PDFs are not supported; otherwise reload the page and try again."
   },
   "error_FILL_PERMISSION": {
-    "message": "Automatic pasting needs the chatgpt.com permission: about:addons → AI Content Companion → Permissions. The text is copied; paste it in ChatGPT with Cmd/Ctrl+V."
+    "message": "Automatic pasting needs the chatgpt.com permission: about:addons → TLDR Me → Permissions. The text is copied; paste it in ChatGPT with Cmd/Ctrl+V."
   },
   "error_FILL_FAILED": {
     "message": "Could not paste automatically. The text is copied; paste it in ChatGPT with Cmd/Ctrl+V."

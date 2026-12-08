@@ -7,8 +7,9 @@ const pkg = JSON.parse(readFileSync(new URL("../../package.json", import.meta.ur
 
 test("manifest pins identity, version and Firefox floor", () => {
   assert.equal(m.manifest_version, 3);
+  assert.equal(m.name, "TLDR Me");
   assert.equal(m.version, pkg.version);
-  assert.equal(m.browser_specific_settings.gecko.id, "ai-content-companion@ismailcelik-tr");
+  assert.equal(m.browser_specific_settings.gecko.id, "tldr-me@ismailcelik-tr");
   assert.equal(m.browser_specific_settings.gecko.strict_min_version, "140.0");
 });
 
@@ -32,5 +33,12 @@ test("manifest runs nothing before a user action", () => {
 test("manifest text comes from the locales, English by default", () => {
   assert.equal(m.default_locale, "en");
   assert.equal(m.description, "__MSG_extensionDescription__");
-  assert.equal(m.action.default_title, "__MSG_summarizeWithChatGpt__");
+  assert.equal(m.action.default_title, "__MSG_tldrMe__");
+});
+
+test("the toolbar title and the context menu item read TLDR Me in every locale", () => {
+  for (const lang of ["en", "tr"]) {
+    const messages = JSON.parse(readFileSync(new URL(`../../extension/_locales/${lang}/messages.json`, import.meta.url), "utf8"));
+    assert.equal(messages.tldrMe.message, "TLDR Me", lang);
+  }
 });

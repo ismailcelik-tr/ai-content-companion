@@ -1,4 +1,4 @@
-const TITLE = "AI Content Companion";
+const TITLE = "TLDR Me";
 const ICON = "icons/icon.svg";
 
 export async function notify(message) {

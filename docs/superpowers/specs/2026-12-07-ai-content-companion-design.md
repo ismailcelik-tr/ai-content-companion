@@ -1,4 +1,4 @@
-# AI Content Companion — Design Document
+# TLDR Me — Design Document
 
 Date: 2026-12-07. This is the single source of truth; where it conflicts
 with `docs/requirements.md`, this document wins.
@@ -15,7 +15,7 @@ macOS and Windows.
 ### Product
 
 1. Two entry points: the toolbar icon (`action.onClicked`, no popup) and a
-   single context menu item, "Summarize with ChatGPT". Both call the same
+   single context menu item, "TLDR Me". Both call the same
    pipeline function.
 2. The context menu item appears only in the `page` context. Selected text
    and link targets are not summarized; both entry points always produce
@@ -95,7 +95,8 @@ macOS and Windows.
     copied unmodified into `vendor/`.
 17. Manifest V3, Firefox event page background (`background.scripts`,
     `type: module`). `strict_min_version`: 140.
-18. Gecko ID: `ai-content-companion@ismailcelik-tr`. It does not change
+18. Gecko ID: `tldr-me@ismailcelik-tr` (renamed from AI Content Companion
+    before the first signing, 2026-12-08). It does not change
     after the first signing.
 19. Permissions: `activeTab`, `scripting`, `menus`, `notifications`,
     `clipboardWrite` (the fallback copy in decision 9); host: `*://www.youtube.com/*`,

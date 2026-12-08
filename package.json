@@ -1,11 +1,11 @@
 {
-  "name": "ai-content-companion",
+  "name": "tldr-me",
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ismailcelik-tr/ai-content-companion.git"
+    "url": "git+https://github.com/ismailcelik-tr/tldr-me.git"
   },
   "type": "module",
   "description": "Firefox extension that prepares page and YouTube content for summarization in ChatGPT",

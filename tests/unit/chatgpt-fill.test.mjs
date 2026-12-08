@@ -27,12 +27,28 @@ function load(html) {
   return withClipboardEvents(loadContentWindow(`<!DOCTYPE html><body>${html}</body>`, URL_CHATGPT, FILES));
 }
 
+// A real editor replaces the selection with the pasted text.
+function insertPasted(e) {
+  e.preventDefault();
+  e.target.textContent = e.clipboardData.getData("text/plain");
+}
+
+// Stands in for jsdom's missing insertText; records each command.
+function fakeInsertText(w, commands = []) {
+  w.document.execCommand = (name, ui, value) => {
+    commands.push([name, value]);
+    w.document.getElementById("prompt-textarea").textContent = value;
+    return true;
+  };
+  return commands;
+}
+
 test("an editor that handles paste receives the text as plain-text clipboard data", async () => {
   const w = load('<div id="prompt-textarea" contenteditable="true"></div>');
   let pasted = null;
   w.document.getElementById("prompt-textarea").addEventListener("paste", (e) => {
-    e.preventDefault();
     pasted = e.clipboardData.getData("text/plain");
+    insertPasted(e);
   });
   const r = await w.ACC.fillComposer(w.document, TEXT, FAST);
   assert.equal(r.ok, true);
@@ -43,8 +59,8 @@ test("an unsent draft left in the editor is selected so the paste replaces it", 
   const w = load('<div id="prompt-textarea" contenteditable="true"><p>old draft</p></div>');
   let selected = null;
   w.document.getElementById("prompt-textarea").addEventListener("paste", (e) => {
-    e.preventDefault();
     selected = w.getSelection().toString();
+    insertPasted(e);
   });
   const r = await w.ACC.fillComposer(w.document, TEXT, FAST);
   assert.equal(r.ok, true);
@@ -53,14 +69,29 @@ test("an unsent draft left in the editor is selected so the paste replaces it", 
 
 test("an editor that ignores paste gets the text through insertText", async () => {
   const w = load('<div id="prompt-textarea" contenteditable="true"></div>');
-  const commands = [];
-  w.document.execCommand = (name, ui, value) => {
-    commands.push([name, value]);
-    return true;
-  };
+  const commands = fakeInsertText(w);
   const r = await w.ACC.fillComposer(w.document, TEXT, FAST);
   assert.equal(r.ok, true);
   assert.deepEqual(commands, [["insertText", TEXT]]);
+});
+
+// Observed in ChatGPT (#23): a synthetic paste is cancelled, nothing inserted.
+test("an editor that cancels paste without inserting gets the text through insertText", async () => {
+  const w = load('<div id="prompt-textarea" contenteditable="true"><p>old draft</p></div>');
+  const editor = w.document.getElementById("prompt-textarea");
+  editor.addEventListener("paste", (e) => e.preventDefault());
+  const commands = fakeInsertText(w);
+  const r = await w.ACC.fillComposer(w.document, TEXT, FAST);
+  assert.equal(r.ok, true);
+  assert.deepEqual(commands, [["insertText", TEXT]]);
+  assert.equal(editor.textContent, TEXT);
+});
+
+test("an insertText that leaves the editor unchanged reports the failure", async () => {
+  const w = load('<div id="prompt-textarea" contenteditable="true"><p>old draft</p></div>');
+  w.document.execCommand = () => true;
+  const r = await w.ACC.fillComposer(w.document, TEXT, FAST);
+  assert.deepEqual({ ...r }, { ok: false, code: "FILL_FAILED" });
 });
 
 test("a plain textarea composer gets its value and an input event", async () => {
@@ -82,8 +113,8 @@ test("a composer rendered after load is still filled", async () => {
     editor.id = "prompt-textarea";
     editor.contentEditable = "true";
     editor.addEventListener("paste", (e) => {
-      e.preventDefault();
       pasted = e.clipboardData.getData("text/plain");
+      insertPasted(e);
     });
     w.document.body.append(editor);
   }, 10);

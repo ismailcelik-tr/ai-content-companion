@@ -23,9 +23,20 @@ function fakeBrowser({ granted = true, fillResult = { ok: true } } = {}) {
 test("a loaded ChatGPT tab gets the fill script and the text", async () => {
   const calls = fakeBrowser();
   assert.equal(await fillChatGpt(5, "prompt text"), FillOutcome.FILLED);
-  assert.deepEqual(calls.scripts[0].files, ["content/chatgpt-fill.js"]);
+  assert.deepEqual(calls.scripts[0].files, ["/content/chatgpt-fill.js"]);
   assert.deepEqual(calls.scripts[1].args, ["prompt text"]);
   assert.equal(calls.scripts[1].target.tabId, 5);
+});
+
+// Firefox resolves a relative path against the calling page: from the
+// long-content window it became long-content/content/chatgpt-fill.js.
+test("the fill script path does not depend on the calling page", async () => {
+  const calls = fakeBrowser();
+  await fillChatGpt(5, "prompt text");
+  await sendPrompt(5);
+  for (const script of calls.scripts.filter((s) => s.files)) {
+    assert.ok(script.files.every((file) => file.startsWith("/")), script.files.join());
+  }
 });
 
 test("without the chatgpt.com permission nothing is injected", async () => {
@@ -83,7 +94,7 @@ test("a thinking failure does not undo a fill", async () => {
 test("a tab opened by URL gets thinking turned on, then the prompt sent", async () => {
   const calls = fakeBrowser();
   assert.equal(await sendPrompt(5), true);
-  assert.deepEqual(calls.scripts[0].files, ["content/chatgpt-fill.js"]);
+  assert.deepEqual(calls.scripts[0].files, ["/content/chatgpt-fill.js"]);
   assert.match(String(calls.scripts[1].func), /enableThinking/);
   assert.match(String(calls.scripts[2].func), /submitComposer/);
 });

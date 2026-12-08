@@ -1,7 +1,8 @@
-# Orijinal gereksinim komutu
+# Original requirements prompt
 
-Projenin başlangıç komutu, değiştirilmeden. Sonradan alınan kararlar bu
-metnin önüne geçer ve tasarım belgesinde (`docs/superpowers/specs/`) tutulur.
+The prompt the project started from, unchanged (including its Turkish menu
+label). Later decisions override it and are kept in the design document
+(`docs/superpowers/specs/`).
 
 ---
 

@@ -47,6 +47,22 @@ async function clickThinking(tabId) {
   }
 }
 
+// Clicks Send once the composer holds text. Never rejects.
+async function submit(tabId) {
+  try {
+    const [injection] = await browser.scripting.executeScript({
+      target: { tabId },
+      func: () => globalThis.ACC.submitComposer(document),
+    });
+    return injection?.result?.ok === true;
+  } catch (error) {
+    console.warn("ChatGPT send failed", error);
+    return false;
+  }
+}
+
+// Long content is sent too (user decision, 2026-12-08); a failed send
+// leaves the text unsent in the composer.
 export async function fillChatGpt(tabId, text) {
   if (!(await hasPermission())) {
     return FillOutcome.NO_PERMISSION;
@@ -69,6 +85,7 @@ export async function fillChatGpt(tabId, text) {
   }
 
   await clickThinking(tabId);
+  await submit(tabId);
   return FillOutcome.FILLED;
 }
 
@@ -83,11 +100,7 @@ export async function sendPrompt(tabId) {
 
     await inject(tabId);
     await clickThinking(tabId);
-    const [injection] = await browser.scripting.executeScript({
-      target: { tabId },
-      func: () => globalThis.ACC.submitComposer(document),
-    });
-    return injection?.result?.ok === true;
+    return await submit(tabId);
   } catch (error) {
     console.warn("ChatGPT send failed", error);
     return false;

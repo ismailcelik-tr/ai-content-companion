@@ -64,8 +64,8 @@ macOS and Windows.
     `insertText`. Either counts only once the composer holds the text:
     ChatGPT cancels a synthetic paste without inserting it (#23). The
     script is injected by an absolute path, since Firefox resolves a
-    relative one against the calling page. Send is never clicked for long content; sending stays with
-    the user. The cost is the `https://chatgpt.com/*` host permission and
+    relative one against the calling page. A filled composer is sent as in
+    decision 12 (user decision, 2026-12-08). The cost is the `https://chatgpt.com/*` host permission and
     breakage when ChatGPT's interface changes; the clipboard copy remains as
     a fallback.
 11. When ChatGPT opens, its "Thinking" mode is turned on (user decision,
@@ -77,8 +77,8 @@ macOS and Windows.
 12. Short content is sent automatically (user decision, 2026-12-07): first
     "Thinking" is attempted and the button is awaited, then "Send" is
     clicked if the composer holds text and the button is enabled. If these
-    conditions are not met, the message stays unsent. Long content and split
-    parts are never sent (decision 10 applies).
+    conditions are not met, the message stays unsent. Long content is sent
+    the same way once filled (decision 10); split parts are never sent.
 13. The long-content window cannot be kept on top (Firefox
     `windows.create` does not support it). So forgotten windows do not pile
     up (user decision, 2026-12-07): after a successful paste the window

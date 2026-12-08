@@ -63,7 +63,7 @@
     "message": "Opening ChatGPT and pasting the text…"
   },
   "longContentFilled": {
-    "message": "Pasted into ChatGPT. Review it and send."
+    "message": "Pasted into ChatGPT."
   },
   "longContentNoPermission": {
     "message": "Automatic pasting needs the chatgpt.com permission: about:addons → AI Content Companion → Permissions. For now, paste in ChatGPT with Cmd/Ctrl+V."

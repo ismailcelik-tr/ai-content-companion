@@ -75,7 +75,6 @@ test("injection waits until the tab has left about:blank", async () => {
 test("a filled composer is followed by turning thinking on", async () => {
   const calls = fakeBrowser();
   assert.equal(await fillChatGpt(5, "prompt text"), FillOutcome.FILLED);
-  assert.equal(calls.scripts.length, 3);
   assert.match(String(calls.scripts[2].func), /enableThinking/);
 });
 
@@ -132,8 +131,29 @@ test("a permission check that throws does not reject sending", async () => {
   assert.equal(await sendPrompt(5), false);
 });
 
-test("long content is filled but never sent", async () => {
+test("filled long content is sent after thinking is turned on", async () => {
   const calls = fakeBrowser();
-  await fillChatGpt(5, "prompt text");
+  assert.equal(await fillChatGpt(5, "prompt text"), FillOutcome.FILLED);
+  const funcs = calls.scripts.map((s) => String(s.func));
+  assert.match(funcs[2], /enableThinking/);
+  assert.match(funcs[3], /submitComposer/);
+});
+
+test("long content that could not be filled is not sent", async () => {
+  const calls = fakeBrowser({ fillResult: { ok: false, code: "FILL_FAILED" } });
+  assert.equal(await fillChatGpt(5, "prompt text"), FillOutcome.FAILED);
   assert.ok(calls.scripts.every((s) => !/submitComposer/.test(String(s.func))));
+});
+
+test("a send failure does not undo a fill", async () => {
+  const calls = fakeBrowser();
+  const execute = globalThis.browser.scripting.executeScript;
+  globalThis.browser.scripting.executeScript = async (details) => {
+    if (/submitComposer/.test(String(details.func))) {
+      throw new Error("Send button gone");
+    }
+    return execute(details);
+  };
+  assert.equal(await fillChatGpt(5, "prompt text"), FillOutcome.FILLED);
+  assert.equal(calls.scripts.length, 3);
 });

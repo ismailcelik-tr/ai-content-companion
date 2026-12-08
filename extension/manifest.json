@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "AI Content Companion",
+  "name": "TLDR Me",
   "version": "0.1.0",
   "description": "__MSG_extensionDescription__",
   "default_locale": "en",
@@ -9,7 +9,7 @@
     "96": "icons/icon.svg"
   },
   "action": {
-    "default_title": "__MSG_summarizeWithChatGpt__",
+    "default_title": "__MSG_tldrMe__",
     "default_icon": "icons/icon.svg"
   },
   "background": {
@@ -31,7 +31,7 @@
   ],
   "browser_specific_settings": {
     "gecko": {
-      "id": "ai-content-companion@ismailcelik-tr",
+      "id": "tldr-me@ismailcelik-tr",
       "strict_min_version": "140.0",
       "data_collection_permissions": {
         "required": [

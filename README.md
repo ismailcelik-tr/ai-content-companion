@@ -1,8 +1,8 @@
-# AI Content Companion
+# TLDR Me
 
 A Firefox extension that extracts the article on the active tab, or a YouTube video's transcript, and prepares it for summarizing in the ChatGPT web interface. It does not use the OpenAI API: it works through `chatgpt.com` with your existing ChatGPT account.
 
-- **Toolbar icon** or **right-click on a page → "Summarize with ChatGPT"**: both do the same thing.
+- **Toolbar icon** or **right-click on a page → "TLDR Me"**: both do the same thing.
 - Short content opens `https://chatgpt.com/?q=…`; the extension turns on "Thinking" and sends the message.
 - Content that does not fit in a ChatGPT link is pasted into ChatGPT's composer and sent. If pasting fails, the text is copied and a notification says to paste it with Cmd/Ctrl+V.
 - The interface is in English, or Turkish when Firefox runs in Turkish. ChatGPT is asked to write the summary in Firefox's language.
@@ -31,7 +31,7 @@ Design decisions: [`docs/superpowers/specs/2026-12-07-ai-content-companion-desig
 | `npm test` | Runs the unit tests. |
 | `npm run lint` | Validates the manifest and code with `web-ext lint`. |
 | `npm run dev` | Opens the extension in a temporary Firefox profile and reloads it on file changes. |
-| `npm run build` | Builds the unsigned package `dist/ai_content_companion-<version>.zip`; this is also the file uploaded to AMO. |
+| `npm run build` | Builds the unsigned package `dist/tldr_me-<version>.zip`; this is also the file uploaded to AMO. |
 | `npm run sign` | Signs the package on AMO's unlisted channel and downloads the signed `.xpi` into `release/`. |
 | `npm run vendor` | Copies Readability unmodified from `node_modules` into `extension/vendor/` (after an upgrade). |
 
@@ -57,7 +57,7 @@ After changing the code, click **Reload** on the extension's card on the same pa
 ### Trying the toolbar and the context menu
 
 1. Open a news page and click the toolbar icon → ChatGPT opens in a new tab.
-2. Right-click an empty spot on the same page → **Summarize with ChatGPT** → the same result.
+2. Right-click an empty spot on the same page → **TLDR Me** → the same result.
 3. Debugging: `about:debugging` → **Inspect** on the extension's card → Console. Background errors appear there.
 
 The full checklist is under [Manual verification](#manual-verification).
@@ -76,7 +76,7 @@ Firefox Release installs **only Mozilla-signed** add-ons permanently; an unsigne
 
 - Copy the signed `.xpi` to each computer however you like and install it as above.
 - **Updates are manual.** The extension has no `update_url`. Install the new version's signed `.xpi` the same way; Firefox recognizes it as an update because the add-on ID is the same.
-- The installed version is shown in `about:addons` → AI Content Companion.
+- The installed version is shown in `about:addons` → TLDR Me.
 
 ## Signing (unlisted)
 
@@ -92,7 +92,7 @@ Unlisted signing has Mozilla sign the add-on without listing it publicly on AMO.
 
 ### 2a. Signing in the web interface
 
-1. `npm run build` → `dist/ai_content_companion-<version>.zip`.
+1. `npm run build` → `dist/tldr_me-<version>.zip`.
 2. Developer Hub → **Submit a New Add-on** (first version), or **Upload New Version** on the add-on's page.
 3. For distribution choose **On your own** (self-distribution / unlisted). Do not choose **On this site**; that lists the add-on publicly.
 4. Upload the `.zip`. If asked for source code, answer "No": the package consists of unminified, unbundled files.
@@ -131,7 +131,7 @@ These flows need a browser and a ChatGPT session, so they are not tested automat
 | # | Scenario | Expected |
 |---|---|---|
 | 1 | Short news page, toolbar icon | ChatGPT opens in a new tab, "Thinking" turns on, the message is sent. |
-| 2 | Same page, right-click → Summarize with ChatGPT | Same prompt as 1. |
+| 2 | Same page, right-click → TLDR Me | Same prompt as 1. |
 | 3 | Long technical article, with and without an unsent draft in ChatGPT | ChatGPT opens in the same window, the text replaces any draft and is sent; no extension window opens. The text ends with `<<<END_SOURCE …>>>`. With the `chatgpt.com` permission off: a notification, and the text is on the clipboard. |
 | 4 | Page full of ads and menus | No menus, ads or cookie text in the prompt. |
 | 5 | Page rendered by JavaScript (click after it loads) | The content arrives. |
@@ -167,9 +167,9 @@ These flows need a browser and a ChatGPT session, so they are not tested automat
 |---|---|
 | No notification (macOS) | System Settings → Notifications → Firefox → allow notifications. |
 | No notification (Windows) | Settings → System → Notifications → turn on Firefox. |
-| The icon does nothing in a private window | `about:addons` → AI Content Companion → **Run in Private Windows** → Allow. |
-| "Automatic pasting needs the chatgpt.com permission" | `about:addons` → AI Content Companion → **Permissions** → turn on `chatgpt.com`. |
-| "Shorts need the YouTube permission" | `about:addons` → AI Content Companion → **Permissions** → turn on `www.youtube.com`. |
+| The icon does nothing in a private window | `about:addons` → TLDR Me → **Run in Private Windows** → Allow. |
+| "Automatic pasting needs the chatgpt.com permission" | `about:addons` → TLDR Me → **Permissions** → turn on `chatgpt.com`. |
+| "Shorts need the YouTube permission" | `about:addons` → TLDR Me → **Permissions** → turn on `www.youtube.com`. |
 | "Could not read the page content" | Reload the page and try again. |
 | "The transcript panel did not open or load" | Reload the video. If it persists, YouTube's interface has changed and `SELECTORS` needs updating. |
 | "corrupt or unverified" when installing the `.xpi` | The file is unsigned. Firefox Release installs only signed add-ons permanently; see [Signing](#signing-unlisted). |

@@ -2,8 +2,8 @@
   "extensionDescription": {
     "message": "Sayfadaki makaleyi ya da YouTube transcript'ini ChatGPT'de özetlenmeye hazırlar."
   },
-  "summarizeWithChatGpt": {
-    "message": "ChatGPT ile özetle"
+  "tldrMe": {
+    "message": "TLDR Me"
   },
   "error_UNSUPPORTED_PAGE": {
     "message": "Bu sayfa desteklenmiyor. Firefox iç sayfaları ve Mozilla siteleri özetlenemez."
@@ -24,13 +24,13 @@
     "message": "Transcript boş geldi. Video özetlenmedi."
   },
   "error_SHORTS_PERMISSION": {
-    "message": "Shorts için YouTube izni gerekiyor. about:addons → AI Content Companion → İzinler bölümünden www.youtube.com iznini aç."
+    "message": "Shorts için YouTube izni gerekiyor. about:addons → TLDR Me → İzinler bölümünden www.youtube.com iznini aç."
   },
   "error_INJECTION_FAILED": {
     "message": "Sayfanın içeriğine erişilemedi. Sayfa bir PDF ise desteklenmiyor; değilse sayfayı yenileyip tekrar dene."
   },
   "error_FILL_PERMISSION": {
-    "message": "Otomatik yapıştırma için chatgpt.com izni gerekli: about:addons → AI Content Companion → İzinler. Metin kopyalandı; ChatGPT'de Cmd/Ctrl+V ile yapıştır."
+    "message": "Otomatik yapıştırma için chatgpt.com izni gerekli: about:addons → TLDR Me → İzinler. Metin kopyalandı; ChatGPT'de Cmd/Ctrl+V ile yapıştır."
   },
   "error_FILL_FAILED": {
     "message": "Otomatik yapıştırılamadı. Metin kopyalandı; ChatGPT'de Cmd/Ctrl+V ile yapıştır."

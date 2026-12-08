@@ -71,6 +71,11 @@ Firefox eklentisi. Mac ve Windows'ta aynı imzalı XPI kullanılır.
     yazı kutusunda metin varsa ve "Gönder" tıklanabilirse tıklanır. Bu
     koşullar sağlanmazsa mesaj gönderilmeden kalır. Uzun içerik ve
     parçalara bölme göndermez (karar 10 geçerli).
+13. Uzun içerik penceresi her zaman üstte tutulamıyor (Firefox
+    `windows.create` bunu desteklemiyor). Unutulan pencereler birikmesin
+    diye (kullanıcı kararı, 2026-12-07): yapıştırma başarılı olunca pencere
+    kendini kapatır; yeni pencere öncekini kapatır. Parçalara bölmede ve
+    yapıştırma başarısız olunca pencere açık kalır.
 
 ### Prompt
 

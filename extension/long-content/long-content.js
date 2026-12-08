@@ -46,10 +46,13 @@ function render({ prompt, title, windowId }) {
     const tab = await openChatGpt(windowId);
     const outcome = await fillChatGpt(tab.id, prompt);
     $("status").textContent = copied || outcome === FillOutcome.FILLED ? FILL_STATUS[outcome] : "";
-    if (outcome !== FillOutcome.FILLED) {
-      const popup = await browser.windows.getCurrent();
-      await browser.windows.update(popup.id, { focused: true });
+    const popup = await browser.windows.getCurrent();
+    if (outcome === FillOutcome.FILLED) {
+      await browser.windows.remove(popup.id);
+      return;
     }
+
+    await browser.windows.update(popup.id, { focused: true });
   });
 
   $("split").addEventListener("click", () => showParts(parts));

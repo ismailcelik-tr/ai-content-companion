@@ -130,7 +130,7 @@ Bu akışlar tarayıcı ve ChatGPT oturumu gerektirdiği için otomatik test edi
 |---|---|---|
 | 1 | Kısa haber sayfası, toolbar ikonu | ChatGPT yeni sekmede açılır, "Düşünme" açılır, mesaj kendiliğinden gönderilir. |
 | 2 | Aynı sayfa, sağ tık → ChatGPT ile özetle | 1 ile aynı prompt. |
-| 3 | Uzun teknik makale | Uzun içerik penceresi açılır. "ChatGPT'yi aç ve yapıştır": ChatGPT ana pencerede açılır, metin yazı kutusunda (ya da ek olarak) durur, gönderilmez. Parçalı kopyalama çalışır. Metin `<<<END_SOURCE …>>>` ile biter. |
+| 3 | Uzun teknik makale | Uzun içerik penceresi açılır. "ChatGPT'yi aç ve yapıştır": ChatGPT ana pencerede açılır, metin yazı kutusunda (ya da ek olarak) durur, gönderilmez; pencere kendini kapatır. Parçalı kopyalamada pencere açık kalır. Yeni uzun içerik penceresi öncekini kapatır. Metin `<<<END_SOURCE …>>>` ile biter. |
 | 4 | Reklam ve menüsü yoğun sayfa | Prompt'ta menü, reklam, çerez metni yok. |
 | 5 | JavaScript ile yüklenen sayfa (içerik yüklendikten sonra tıkla) | İçerik gelir. |
 | 6 | Elle eklenmiş altyazılı YouTube videosu | Transcript zaman damgalarıyla gelir. |

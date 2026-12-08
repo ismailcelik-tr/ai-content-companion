@@ -63,7 +63,7 @@
     "message": "ChatGPT açılıyor, metin yapıştırılıyor…"
   },
   "longContentFilled": {
-    "message": "ChatGPT'ye yapıştırıldı. Kontrol edip gönder."
+    "message": "ChatGPT'ye yapıştırıldı."
   },
   "longContentNoPermission": {
     "message": "Otomatik yapıştırma için chatgpt.com izni gerekli: about:addons → AI Content Companion → İzinler. Şimdilik ChatGPT'de Cmd/Ctrl+V ile yapıştır."

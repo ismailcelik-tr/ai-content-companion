@@ -4,7 +4,7 @@ A Firefox extension that extracts the article on the active tab, or a YouTube vi
 
 - **Toolbar icon** or **right-click on a page → "Summarize with ChatGPT"**: both do the same thing.
 - Short content opens `https://chatgpt.com/?q=…`; the extension turns on "Thinking" and sends the message.
-- Content that does not fit in a ChatGPT link opens a small window: open ChatGPT and paste the text into the composer, or split it into parts. Long content is never sent automatically.
+- Content that does not fit in a ChatGPT link opens a small window: open ChatGPT and paste the text into the composer, or split it into parts. Pasted content is sent automatically; split parts are not.
 - The interface is in English, or Turkish when Firefox runs in Turkish. ChatGPT is asked to write the summary in Firefox's language.
 
 Design decisions: [`docs/superpowers/specs/2026-12-07-ai-content-companion-design.md`](docs/superpowers/specs/2026-12-07-ai-content-companion-design.md).
@@ -132,7 +132,7 @@ These flows need a browser and a ChatGPT session, so they are not tested automat
 |---|---|---|
 | 1 | Short news page, toolbar icon | ChatGPT opens in a new tab, "Thinking" turns on, the message is sent. |
 | 2 | Same page, right-click → Summarize with ChatGPT | Same prompt as 1. |
-| 3 | Long technical article | The long-content window opens. "Open ChatGPT and paste": ChatGPT opens in the main window, the text sits in the composer (or as an attachment), unsent; the window closes itself. When copying in parts, the window stays open. A new long-content window closes the previous one. The text ends with `<<<END_SOURCE …>>>`. |
+| 3 | Long technical article | The long-content window opens. "Open ChatGPT and paste": ChatGPT opens in the main window, the text is pasted into the composer and sent; the window closes itself. When copying in parts, the window stays open. A new long-content window closes the previous one. The text ends with `<<<END_SOURCE …>>>`. |
 | 4 | Page full of ads and menus | No menus, ads or cookie text in the prompt. |
 | 5 | Page rendered by JavaScript (click after it loads) | The content arrives. |
 | 6 | YouTube video with manual captions | The transcript arrives with timestamps. |
@@ -159,7 +159,7 @@ These flows need a browser and a ChatGPT session, so they are not tested automat
 - Very long content may exceed ChatGPT's message limit; the window then recommends splitting.
 - **Filling the ChatGPT composer can break.** For long content the extension fills ChatGPT's composer; if ChatGPT's interface changes, this stops working. The text is always copied to the clipboard as well, so you can paste it with Cmd/Ctrl+V. The selectors are in `extension/content/chatgpt-fill.js`.
 - **Turning on "Thinking" can break.** The button is found by its brain icon; if ChatGPT changes the icon or the button, the mode stays off and the transfer is unaffected. Without the `chatgpt.com` permission the mode is not turned on.
-- **Automatic sending can break.** For short content the Send button is found by `type="submit"` and its icon class. If it is not found, does not become clickable within 10 seconds, or the `chatgpt.com` permission is off, the message stays unsent in the composer.
+- **Automatic sending can break.** The Send button is found by `type="submit"` and its icon class. If it is not found, does not become clickable within 10 seconds, or the `chatgpt.com` permission is off, the message stays unsent in the composer.
 
 ## Troubleshooting
 

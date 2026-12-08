@@ -1,7 +1,8 @@
 import { CHATGPT_URL } from "./transfer.js";
 
 const CHATGPT_ORIGIN = "https://chatgpt.com/*";
-const FILL_SCRIPT = "content/chatgpt-fill.js";
+// Absolute: Firefox resolves a relative path against the calling page.
+const FILL_SCRIPT = "/content/chatgpt-fill.js";
 const LOAD_TIMEOUT_MS = 20000;
 
 export const FillOutcome = Object.freeze({
@@ -59,6 +60,7 @@ export async function fillChatGpt(tabId, text) {
       args: [text],
     });
     if (!injection?.result?.ok) {
+      console.warn("ChatGPT fill failed", injection?.result?.code);
       return FillOutcome.FAILED;
     }
   } catch (error) {

@@ -61,7 +61,10 @@ macOS and Windows.
    "clipboard failed" page. Content is never truncated.
 10. For long content, ChatGPT's composer is filled by a content script (user
     decision, 2026-12-07): a synthetic `paste` event, falling back to
-    `insertText`. Send is never clicked for long content; sending stays with
+    `insertText`. Either counts only once the composer holds the text:
+    ChatGPT cancels a synthetic paste without inserting it (#23). The
+    script is injected by an absolute path, since Firefox resolves a
+    relative one against the calling page. Send is never clicked for long content; sending stays with
     the user. The cost is the `https://chatgpt.com/*` host permission and
     breakage when ChatGPT's interface changes; the clipboard copy remains as
     a fallback.

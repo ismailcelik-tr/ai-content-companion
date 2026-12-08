@@ -158,7 +158,6 @@ These flows need a browser and a ChatGPT session, so they are not tested automat
 - Selected text and link targets are not summarized; the whole page is always processed.
 - Very long content may exceed ChatGPT's message limit; the window then recommends splitting.
 - **Filling the ChatGPT composer can break.** For long content the extension fills ChatGPT's composer; if ChatGPT's interface changes, this stops working. The text is always copied to the clipboard as well, so you can paste it with Cmd/Ctrl+V. The selectors are in `extension/content/chatgpt-fill.js`.
-- **Filling fails while ChatGPT holds an unsent draft.** A `?q=` prompt can remain as the new chat's draft even after it is sent; clear the composer and paste with Cmd/Ctrl+V.
 - **Turning on "Thinking" can break.** The button is found by its brain icon; if ChatGPT changes the icon or the button, the mode stays off and the transfer is unaffected. Without the `chatgpt.com` permission the mode is not turned on.
 - **Automatic sending can break.** For short content the Send button is found by `type="submit"` and its icon class. If it is not found, does not become clickable within 10 seconds, or the `chatgpt.com` permission is off, the message stays unsent in the composer.
 

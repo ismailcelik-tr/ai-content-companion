@@ -99,9 +99,19 @@
     return true;
   }
 
+  // Whitespace differs once the editor splits lines into paragraphs.
+  const CHECKED_PREFIX = 200;
+
+  function holds(el, text) {
+    const squash = (value) => value.replace(/\s+/g, "");
+    return squash(el.textContent).includes(squash(text).slice(0, CHECKED_PREFIX));
+  }
+
   // A paste event lets the editor treat the text as a user paste (long text
   // may become an attachment). insertText covers editors that ignore it.
   // ChatGPT restores an unsent draft; selecting it first makes both replace it.
+  // ChatGPT cancels a synthetic paste and inserts nothing (#23): a fill counts
+  // only once the editor holds the text.
   function fillEditor(doc, el, text) {
     el.focus();
     doc.getSelection().selectAllChildren(el);
@@ -109,11 +119,11 @@
     const data = new DataTransfer();
     data.setData("text/plain", text);
     const paste = new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true });
-    if (!el.dispatchEvent(paste)) {
+    if (!el.dispatchEvent(paste) && holds(el, text)) {
       return true;
     }
 
-    return doc.execCommand("insertText", false, text);
+    return doc.execCommand("insertText", false, text) && holds(el, text);
   }
 
   async function fillComposer(doc, text, opts = {}) {
